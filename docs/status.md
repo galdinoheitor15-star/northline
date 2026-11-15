@@ -63,3 +63,12 @@ Verificação feita em 29/10/2026: `npm run check` (tsc + ESLint + 79 testes Vit
 2. Segredos das funções (`supabase/functions/.env`): `ANTHROPIC_API_KEY`, `TRANSCRIPTION_API_KEY`, `TOKEN_ENCRYPTION_KEY`, `OAUTH_STATE_SECRET` → `supabase secrets set` → deploy das funções.
 3. Google Cloud: Calendar API, tela de consentimento, cliente OAuth Web com o redirect da função → `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`.
 4. (Opcional) `pg_cron` para a rotina de retenção; conta Expo/EAS para builds e push.
+
+## Evolução — Fase 2: fundação (15/11/2026)
+
+- ✅ Paleta nova (#0B0F1A, #1E1B4B, #5046E5, #8B7CF6, #C7C1FF, #F5F7FF) nos tokens, com contraste AA conferido; logo e ícones em lavanda e íris.
+- ✅ Desktop (a partir de 1024 px) com barra lateral fixa e conteúdo mais largo; celular mantém a barra inferior. Verificado na web a 1366 px.
+- ✅ Migração `20261115000001_evolution.sql`: status de tarefa, meta mensal de hábitos, metas de água e sono, e tabelas `categories`, `budgets`, `personal_goals`, `goal_checkins`, `wellness_logs`, `inbox_items`, `app_notifications`, `ai_actions`, `ai_reports`, `xp_events`, `achievements`, todas com RLS. Testada no Postgres embutido (17 testes de banco).
+- ✅ Coleções novas na camada de dados; dados antigos recebem status coerente ao carregar.
+- 🔒 A migração ainda precisa ser aplicada no projeto Supabase (`npx.cmd supabase@latest db push --linked`, confirmação no terminal).
+- ⏳ Fase 3: painel novo, status e ordenação de tarefas, metas mensais de hábitos.
