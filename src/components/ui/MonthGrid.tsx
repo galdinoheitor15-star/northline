@@ -62,14 +62,14 @@ export function MonthGrid({ selected, today, onSelect, marks, weekStartsOn = 0, 
                 onPress={() => onSelect(k)}
                 style={{ flex: 1, aspectRatio: 1.1, alignItems: 'center', justifyContent: 'center', padding: 2 }}
               >
-                <View style={{ width: 34, height: 34, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: isSel ? colors.silver : 'transparent', borderWidth: isToday && !isSel ? 1 : 0, borderColor: colors.silverDim }}>
-                  <Text variant="smallMedium" style={{ color: isSel ? colors.onSilver : inMonth ? (weekdayOfKey(k) === 0 ? colors.textMuted : colors.text) : colors.textFaint }}>
+                <View style={{ width: 34, height: 34, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: isSel ? colors.primary : 'transparent', borderWidth: isToday && !isSel ? 1 : 0, borderColor: colors.accentDim }}>
+                  <Text variant="smallMedium" style={{ color: isSel ? colors.onPrimary : inMonth ? (weekdayOfKey(k) === 0 ? colors.textMuted : colors.text) : colors.textFaint }}>
                     {parseKey(k).d}
                   </Text>
                 </View>
                 <View style={{ height: 4, flexDirection: 'row', gap: 2, marginTop: 1 }}>
                   {Array.from({ length: Math.min(count, 3) }, (_, i) => (
-                    <View key={i} style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: inMonth ? colors.silverDim : colors.border }} />
+                    <View key={i} style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: inMonth ? colors.accentDim : colors.border }} />
                   ))}
                 </View>
               </Pressable>

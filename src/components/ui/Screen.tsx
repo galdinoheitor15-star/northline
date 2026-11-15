@@ -7,6 +7,7 @@ import { colors, layout, space } from '@/theme/tokens';
 import { Text } from './Text';
 import { IconButton } from './Button';
 import { ModeBanner } from '@/components/ModeBanner';
+import { useIsDesktop } from '@/hooks/useLayout';
 
 export function Header({ title, subtitle, back, right, large }: { title: string; subtitle?: string; back?: boolean; right?: ReactNode; large?: boolean }) {
   return (
@@ -45,7 +46,10 @@ interface ScreenProps extends ScrollViewProps {
 /** Contêiner padrão: área segura, largura máxima em telas grandes e rolagem. */
 export function Screen({ children, header, footer, scroll = true, tabBarSpace, contentContainerStyle, ...rest }: ScreenProps) {
   const insets = useSafeAreaInsets();
-  const inner = { width: '100%' as const, maxWidth: layout.maxWidth, alignSelf: 'center' as const, paddingHorizontal: layout.gutter };
+  const isDesktop = useIsDesktop();
+  // no desktop não há barra inferior e o conteúdo usa mais largura, com margens maiores
+  const inner = { width: '100%' as const, maxWidth: isDesktop ? layout.maxWidthDesktop : layout.maxWidth, alignSelf: 'center' as const, paddingHorizontal: isDesktop ? layout.gutterDesktop : layout.gutter };
+  tabBarSpace = tabBarSpace && !isDesktop;
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={{ paddingTop: insets.top, backgroundColor: colors.bg }}>

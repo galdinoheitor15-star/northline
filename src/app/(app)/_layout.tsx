@@ -1,7 +1,10 @@
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
+import { QuickAddSheet } from '@/components/QuickAdd';
+import { Sidebar } from '@/components/Sidebar';
 import { Button } from '@/components/ui/Button';
+import { useIsDesktop } from '@/hooks/useLayout';
 import { Text } from '@/components/ui/Text';
 import { useData } from '@/state/data';
 import { useIntegrations } from '@/state/integrations';
@@ -12,6 +15,7 @@ export default function AppLayout() {
   const status = useData((s) => s.status);
   const error = useData((s) => s.error);
   const mode = useSession((s) => s.mode);
+  const isDesktop = useIsDesktop();
 
   useEffect(() => {
     if (mode === 'supabase') void useIntegrations.getState().refresh().catch(() => {});
@@ -32,9 +36,22 @@ export default function AppLayout() {
   if (status !== 'ready') {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator color={colors.silver} />
+        <ActivityIndicator color={colors.accent} />
       </View>
     );
   }
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'slide_from_right' }} />;
+  const stack = <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: isDesktop ? 'fade' : 'slide_from_right' }} />;
+  return (
+    <>
+      {isDesktop ? (
+        <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.bg }}>
+          <Sidebar />
+          <View style={{ flex: 1 }}>{stack}</View>
+        </View>
+      ) : (
+        stack
+      )}
+      <QuickAddSheet />
+    </>
+  );
 }

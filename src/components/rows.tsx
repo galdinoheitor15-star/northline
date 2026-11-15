@@ -34,7 +34,7 @@ export function EventRow({ o, now, tz, showDay, today }: { o: EventOccurrence; n
           {o.event.allDay ? 'inteiro' : formatDuration(minutes)}
         </Text>
       </View>
-      <View style={{ width: 3, borderRadius: 2, backgroundColor: status === 'now' ? colors.silver : catColor }} />
+      <View style={{ width: 3, borderRadius: 2, backgroundColor: status === 'now' ? colors.accent : catColor }} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="bodyMedium" numberOfLines={1}>
           {o.event.title}
@@ -49,7 +49,7 @@ export function EventRow({ o, now, tz, showDay, today }: { o: EventOccurrence; n
             {categoryLabel(o.event.category)}
           </Text>
           {label && (
-            <Text variant="small" tone={status === 'now' ? 'silver' : 'faint'}>
+            <Text variant="small" tone={status === 'now' ? 'accent' : 'faint'}>
               · {label}
             </Text>
           )}
@@ -74,12 +74,12 @@ export function Checkbox({ checked, onPress, label }: { checked: boolean; onPres
       onPress={onPress}
       style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: checked ? colors.positive : colors.borderStrong, backgroundColor: checked ? colors.positive : 'transparent', alignItems: 'center', justifyContent: 'center' }}
     >
-      {checked && <Check size={14} color={colors.onSilver} strokeWidth={3} />}
+      {checked && <Check size={14} color={colors.onPrimary} strokeWidth={3} />}
     </Pressable>
   );
 }
 
-const PRIORITY_COLOR = { high: colors.negative, medium: colors.silverDim, low: colors.textFaint } as const;
+const PRIORITY_COLOR = { high: colors.negative, medium: colors.accentDim, low: colors.textFaint } as const;
 
 export function TaskRow({ task, today, nowTime }: { task: Task; today: string; nowTime: string }) {
   const overdue = isOverdue(task, today, nowTime);

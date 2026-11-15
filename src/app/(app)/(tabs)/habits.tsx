@@ -41,7 +41,7 @@ export default function Habits() {
           <Stat label="Ativos" value={String(habits.filter((h) => !h.archivedAt).length)} />
         </Row>
         <View style={{ marginTop: space.md }}>
-          <ProgressBar value={summary.progress} tone={summary.progress >= 1 && summary.scheduled > 0 ? 'positive' : 'silver'} />
+          <ProgressBar value={summary.progress} tone={summary.progress >= 1 && summary.scheduled > 0 ? 'positive' : 'accent'} />
         </View>
       </Card>
 
@@ -83,7 +83,7 @@ function HabitCard({ habit: h, today, weekDays }: { habit: Habit; today: string;
             {h.name}
           </Text>
           <Row gap={space.sm}>
-            <Flame size={13} color={streak.current > 0 ? colors.silver : colors.textFaint} />
+            <Flame size={13} color={streak.current > 0 ? colors.accent : colors.textFaint} />
             <Text variant="small" tone="muted">
               {streak.current} {streak.unit}
               {h.frequency === 'weekly' ? ` · ${weekDone}/${h.weeklyTarget} nesta semana` : target > 1 ? ` · ${count}/${target} hoje` : ''}
@@ -102,7 +102,7 @@ function HabitCard({ habit: h, today, weekDays }: { habit: Habit; today: string;
               onPress={() => void checkHabit(h, today)}
               style={({ pressed }) => ({ width: 44, height: 44, borderRadius: radius.pill, borderWidth: 1.5, borderColor: done ? colors.positive : colors.borderStrong, backgroundColor: done ? colors.positive : pressed ? colors.surface3 : 'transparent', alignItems: 'center', justifyContent: 'center' })}
             >
-              {done ? <Check size={20} color={colors.onSilver} strokeWidth={2.6} /> : target > 1 ? <Text variant="smallMedium">{count}</Text> : <Check size={18} color={colors.textFaint} />}
+              {done ? <Check size={20} color={colors.onPrimary} strokeWidth={2.6} /> : target > 1 ? <Text variant="smallMedium">{count}</Text> : <Check size={18} color={colors.textFaint} />}
             </Pressable>
           </View>
         )}

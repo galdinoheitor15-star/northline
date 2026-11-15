@@ -151,7 +151,7 @@ export default function EventForm() {
         <Card>
           <View style={{ gap: space.sm }}>
             <Row gap={space.sm}>
-              <Sparkles size={15} color={colors.silver} />
+              <Sparkles size={15} color={colors.accent} />
               <Text variant="smallMedium">Descreva em uma frase</Text>
             </Row>
             <TextField value={nl} onChangeText={setNl} placeholder="Reunião com a equipe sexta às 14h por 1 hora" onSubmitEditing={applyNl} returnKeyType="done" />

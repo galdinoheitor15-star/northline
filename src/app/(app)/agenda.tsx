@@ -129,7 +129,7 @@ export default function Agenda() {
                   {view === 'day' ? relativeDayLabel(selected, today) : `Semana de ${relativeDayLabel(range.from, today).toLowerCase()}`}
                 </Text>
                 {selected !== today && (
-                  <Text variant="small" tone="silver">
+                  <Text variant="small" tone="accent">
                     Ir para hoje
                   </Text>
                 )}

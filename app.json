@@ -16,7 +16,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#09090A",
+        "backgroundColor": "#0B0F1A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -37,8 +37,8 @@
       "favicon": "./assets/images/favicon.png",
       "name": "Northline",
       "shortName": "Northline",
-      "themeColor": "#09090A",
-      "backgroundColor": "#09090A",
+      "themeColor": "#0B0F1A",
+      "backgroundColor": "#0B0F1A",
       "lang": "pt-BR"
     },
     "plugins": [
@@ -46,7 +46,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#09090A",
+          "backgroundColor": "#0B0F1A",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 96
         }
@@ -62,7 +62,7 @@
       [
         "expo-notifications",
         {
-          "color": "#C9CBD1"
+          "color": "#8B7CF6"
         }
       ]
     ],
@@ -70,7 +70,7 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#09090A",
+    "backgroundColor": "#0B0F1A",
     "extra": {
       "router": {
         "asyncRoutes": {

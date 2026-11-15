@@ -30,10 +30,10 @@ export function SectionHeader({ title, action, onAction, icon: Icon }: { title: 
       </View>
       {!!action && (
         <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-          <Text variant="smallMedium" tone="silver">
+          <Text variant="smallMedium" tone="accent">
             {action}
           </Text>
-          <ChevronRight size={14} color={colors.silver} />
+          <ChevronRight size={14} color={colors.accent} />
         </Pressable>
       )}
     </View>
@@ -61,9 +61,9 @@ export function Badge({ label, tone = 'default' }: { label: string; tone?: 'defa
   );
 }
 
-export function ProgressBar({ value, tone = 'silver', height = 6 }: { value: number; tone?: 'silver' | 'positive' | 'negative'; height?: number }) {
+export function ProgressBar({ value, tone = 'accent', height = 6 }: { value: number; tone?: 'accent' | 'positive' | 'negative'; height?: number }) {
   const pct = Math.max(0, Math.min(1, value));
-  const color = tone === 'positive' ? colors.positive : tone === 'negative' ? colors.negative : colors.silver;
+  const color = tone === 'positive' ? colors.positive : tone === 'negative' ? colors.negative : colors.accent;
   return (
     <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }} style={{ height, borderRadius: height, backgroundColor: colors.surface3, overflow: 'hidden' }}>
       <View style={{ width: `${pct * 100}%`, height, borderRadius: height, backgroundColor: color }} />
@@ -83,7 +83,7 @@ export function ProgressRing({ value, size = 56, stroke = 5, children }: { value
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={pct >= 1 ? colors.positive : colors.silver}
+          stroke={pct >= 1 ? colors.positive : colors.accent}
           strokeWidth={stroke}
           fill="none"
           strokeDasharray={`${c} ${c}`}
@@ -111,7 +111,7 @@ export function Chip({ label, selected, onPress, icon: Icon, color }: { label: s
         height: 34,
         borderRadius: radius.pill,
         borderWidth: 1,
-        borderColor: selected ? colors.silver : colors.borderStrong,
+        borderColor: selected ? colors.accent : colors.borderStrong,
         backgroundColor: selected ? colors.surface3 : pressed ? colors.surface2 : 'transparent',
       })}
     >
@@ -156,7 +156,7 @@ export function ListRow({ title, subtitle, icon: Icon, right, onPress, danger, c
     <Pressable accessibilityRole={onPress ? 'button' : undefined} onPress={onPress} disabled={!onPress} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.lg, backgroundColor: pressed ? colors.surface2 : 'transparent', minHeight: 52 })}>
       {Icon && (
         <View style={{ width: 32, height: 32, borderRadius: radius.sm, backgroundColor: colors.surface3, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon size={17} color={danger ? colors.negative : colors.silver} strokeWidth={1.8} />
+          <Icon size={17} color={danger ? colors.negative : colors.accent} strokeWidth={1.8} />
         </View>
       )}
       <View style={{ flex: 1 }}>

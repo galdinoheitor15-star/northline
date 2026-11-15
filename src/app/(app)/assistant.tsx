@@ -129,7 +129,7 @@ export default function Assistant() {
         )}
         {busy && (
           <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }} accessibilityLiveRegion="polite">
-            <ActivityIndicator size="small" color={colors.silver} />
+            <ActivityIndicator size="small" color={colors.accent} />
             <Text variant="small" tone="muted">
               Pensando…
             </Text>
@@ -146,15 +146,15 @@ export default function Assistant() {
         <View style={inner}>
           {voice.state === 'recording' || voice.state === 'requesting' || voice.state === 'transcribing' ? (
             <View accessibilityLiveRegion="assertive" style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, height: 52, paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: colors.surface2, borderWidth: 1, borderColor: voice.state === 'recording' ? colors.negative : colors.border }}>
-              {voice.state === 'recording' ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.negative }} /> : <ActivityIndicator size="small" color={colors.silver} />}
+              {voice.state === 'recording' ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.negative }} /> : <ActivityIndicator size="small" color={colors.accent} />}
               <Text variant="bodyMedium" style={{ flex: 1 }}>
                 {voice.state === 'recording' ? `Gravando… ${voice.seconds}s` : voice.state === 'requesting' ? 'Pedindo permissão do microfone…' : 'Transcrevendo…'}
               </Text>
               {voice.state === 'recording' && (
                 <>
                   <IconButton icon={X} label="Cancelar gravação" onPress={() => void voice.cancel()} />
-                  <Pressable accessibilityRole="button" accessibilityLabel="Parar e enviar" onPress={() => void voice.stop()} style={{ width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.silver, alignItems: 'center', justifyContent: 'center' }}>
-                    <Square size={14} color={colors.onSilver} fill={colors.onSilver} />
+                  <Pressable accessibilityRole="button" accessibilityLabel="Parar e enviar" onPress={() => void voice.stop()} style={{ width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+                    <Square size={14} color={colors.onPrimary} fill={colors.onPrimary} />
                   </Pressable>
                 </>
               )}
@@ -181,8 +181,8 @@ export default function Assistant() {
                     style={[{ flex: 1, color: colors.text, fontFamily: font.regular, fontSize: 15, paddingVertical: 12 }, { outlineStyle: 'none' } as object]}
                   />
                   {text.trim().length > 0 && (
-                    <Pressable accessibilityRole="button" accessibilityLabel="Enviar" onPress={submit} disabled={busy} style={{ width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.silver, alignItems: 'center', justifyContent: 'center' }}>
-                      <ArrowUp size={18} color={colors.onSilver} />
+                    <Pressable accessibilityRole="button" accessibilityLabel="Enviar" onPress={submit} disabled={busy} style={{ width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+                      <ArrowUp size={18} color={colors.onPrimary} />
                     </Pressable>
                   )}
                 </View>
@@ -191,9 +191,9 @@ export default function Assistant() {
                   accessibilityLabel={voiceAvailability().ok ? 'Gravar comando de voz' : 'Voz indisponível'}
                   onPress={() => void voice.start()}
                   disabled={busy}
-                  style={({ pressed }) => ({ width: 48, height: 48, borderRadius: radius.pill, backgroundColor: pressed ? colors.silverDim : colors.silver, alignItems: 'center', justifyContent: 'center', opacity: voiceAvailability().ok ? 1 : 0.5 })}
+                  style={({ pressed }) => ({ width: 48, height: 48, borderRadius: radius.pill, backgroundColor: pressed ? colors.primaryPressed : colors.primary, alignItems: 'center', justifyContent: 'center', opacity: voiceAvailability().ok ? 1 : 0.5 })}
                 >
-                  <Mic size={20} color={colors.onSilver} />
+                  <Mic size={20} color={colors.onPrimary} />
                 </Pressable>
               </View>
             </View>

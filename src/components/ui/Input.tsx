@@ -48,14 +48,14 @@ export function TextField({ label, error, hint, right, style, multiline, ...rest
           backgroundColor: colors.surface2,
           borderRadius: radius.md,
           borderWidth: 1,
-          borderColor: error ? colors.negative : focused ? colors.silverDim : colors.border,
+          borderColor: error ? colors.negative : focused ? colors.accentDim : colors.border,
           paddingHorizontal: space.md,
         }}
       >
         <TextInput
           accessibilityLabel={label}
           placeholderTextColor={colors.textFaint}
-          selectionColor={colors.silver}
+          selectionColor={colors.accent}
           multiline={multiline}
           onFocus={(e) => {
             setFocused(true);

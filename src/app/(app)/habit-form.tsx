@@ -63,7 +63,7 @@ export default function HabitForm() {
       <Field label="Ícone">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {Object.entries(HABIT_ICON_MAP).map(([key, Icon]) => (
-            <Pressable key={key} accessibilityRole="button" accessibilityLabel={`Ícone ${key}`} accessibilityState={{ selected: h.icon === key }} onPress={() => patch({ icon: key })} style={{ width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: h.icon === key ? colors.silver : colors.border, backgroundColor: h.icon === key ? colors.surface3 : colors.surface2 }}>
+            <Pressable key={key} accessibilityRole="button" accessibilityLabel={`Ícone ${key}`} accessibilityState={{ selected: h.icon === key }} onPress={() => patch({ icon: key })} style={{ width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: h.icon === key ? colors.accent : colors.border, backgroundColor: h.icon === key ? colors.surface3 : colors.surface2 }}>
               <Icon size={19} color={h.icon === key ? colors.text : colors.textMuted} strokeWidth={1.8} />
             </Pressable>
           ))}

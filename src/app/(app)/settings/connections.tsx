@@ -54,7 +54,7 @@ export default function Connections() {
     <Screen header={<Header title="Conexões" back />}>
       <Card>
         <Row style={{ alignItems: 'flex-start' }}>
-          <CalendarDays size={20} color={colors.silver} />
+          <CalendarDays size={20} color={colors.accent} />
           <View style={{ flex: 1, gap: 4 }}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Text variant="bodyMedium">Google Agenda</Text>

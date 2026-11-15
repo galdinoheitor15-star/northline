@@ -121,7 +121,7 @@ export default function HabitDetail() {
                   accessibilityRole="button"
                   accessibilityLabel={`${formatShortDate(c.key)}: ${c.state}`}
                   onPress={() => c.key <= today && setSelected(c.key)}
-                  style={{ height: 16, borderRadius: 4, backgroundColor: CELL[c.state], borderWidth: c.state === 'future' || c.state === 'off' ? 1 : 0, borderColor: colors.border, outlineColor: colors.silver, outlineWidth: sel === c.key ? 1.5 : 0, outlineStyle: 'solid' } as object}
+                  style={{ height: 16, borderRadius: 4, backgroundColor: CELL[c.state], borderWidth: c.state === 'future' || c.state === 'off' ? 1 : 0, borderColor: colors.border, outlineColor: colors.accent, outlineWidth: sel === c.key ? 1.5 : 0, outlineStyle: 'solid' } as object}
                 />
               ))}
             </View>

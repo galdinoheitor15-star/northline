@@ -20,7 +20,7 @@ export function AssistantCard() {
   return (
     <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.borderStrong, padding: space.lg, gap: space.md }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Abrir assistente" onPress={() => open({})} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <Sparkles size={16} color={colors.silver} />
+        <Sparkles size={16} color={colors.accent} />
         <Text variant="heading">O que você deseja fazer?</Text>
       </Pressable>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
@@ -36,13 +36,13 @@ export function AssistantCard() {
             style={[{ flex: 1, color: colors.text, fontFamily: font.regular, fontSize: 15 }, { outlineStyle: 'none' } as object]}
           />
           {text.trim().length > 0 && (
-            <Pressable accessibilityRole="button" accessibilityLabel="Enviar" onPress={submit} style={{ width: 38, height: 38, borderRadius: radius.pill, backgroundColor: colors.silver, alignItems: 'center', justifyContent: 'center' }}>
-              <ArrowUp size={18} color={colors.onSilver} />
+            <Pressable accessibilityRole="button" accessibilityLabel="Enviar" onPress={submit} style={{ width: 38, height: 38, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+              <ArrowUp size={18} color={colors.onPrimary} />
             </Pressable>
           )}
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Falar com o assistente" onPress={() => open({ voice: '1' })} style={({ pressed }) => ({ width: 46, height: 46, borderRadius: radius.pill, backgroundColor: pressed ? colors.silverDim : colors.silver, alignItems: 'center', justifyContent: 'center' })}>
-          <Mic size={20} color={colors.onSilver} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Falar com o assistente" onPress={() => open({ voice: '1' })} style={({ pressed }) => ({ width: 46, height: 46, borderRadius: radius.pill, backgroundColor: pressed ? colors.primaryPressed : colors.primary, alignItems: 'center', justifyContent: 'center' })}>
+          <Mic size={20} color={colors.onPrimary} />
         </Pressable>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>

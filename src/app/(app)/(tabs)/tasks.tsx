@@ -76,7 +76,7 @@ export default function Tasks() {
           <Stat label="Atrasadas" value={String(summary.overdue)} tone={summary.overdue ? 'negative' : 'default'} />
         </Row>
         <View style={{ marginTop: space.md }}>
-          <ProgressBar value={summary.progress} tone={summary.progress >= 1 ? 'positive' : 'silver'} />
+          <ProgressBar value={summary.progress} tone={summary.progress >= 1 ? 'positive' : 'accent'} />
         </View>
       </Card>
 

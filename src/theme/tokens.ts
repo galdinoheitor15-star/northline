@@ -1,33 +1,47 @@
-// Sistema de design do Northline: preto/carvão, superfícies em cinza, prata como acento.
+// Sistema de design do Northline: grafite e azul-noite (65%), superfícies índigo (20%),
+// roxo vibrante para ações (10%), lavanda e branco para destaques e texto (5%).
 // Verde discreto só para indicadores positivos; vermelho só para alertas e valores negativos.
+// Contraste conferido (WCAG AA): o roxo #5046E5 é usado como fundo de botão, nunca como texto.
+
+export const palette = {
+  night: '#0B0F1A',
+  indigo: '#1E1B4B',
+  violet: '#5046E5',
+  iris: '#8B7CF6',
+  lavender: '#C7C1FF',
+  snow: '#F5F7FF',
+} as const;
 
 export const colors = {
-  bg: '#09090A',
-  surface: '#111113',
-  surface2: '#17171A',
-  surface3: '#1E1E22',
-  border: '#232327',
-  borderStrong: '#303036',
-  text: '#F2F2F3',
-  textMuted: '#A0A0A8',
-  textFaint: '#6B6B73',
-  silver: '#C9CBD1',
-  silverDim: '#8E9099',
-  onSilver: '#0B0B0C',
+  bg: palette.night,
+  surface: '#13142E',
+  surface2: '#181839',
+  surface3: palette.indigo,
+  border: '#24224F',
+  borderStrong: '#34307A',
+  text: palette.snow,
+  textMuted: '#A9A6D4',
+  textFaint: '#8783B2',
+  primary: palette.violet,
+  primaryPressed: '#4339CC',
+  onPrimary: palette.snow,
+  accent: palette.iris,
+  accentDim: '#6A5FC4',
+  lavender: palette.lavender,
   positive: '#4FB286',
-  positiveDim: 'rgba(79,178,134,0.14)',
-  negative: '#E5534B',
-  negativeDim: 'rgba(229,83,75,0.14)',
-  warning: '#D9A441',
-  warningDim: 'rgba(217,164,65,0.14)',
-  overlay: 'rgba(0,0,0,0.6)',
+  positiveDim: 'rgba(79,178,134,0.16)',
+  negative: '#F0625A',
+  negativeDim: 'rgba(240,98,90,0.16)',
+  warning: '#E0AE52',
+  warningDim: 'rgba(224,174,82,0.16)',
+  overlay: 'rgba(5,7,14,0.72)',
   category: {
-    work: '#8EA2C8',
-    study: '#AE9BD6',
-    personal: '#A3AAB4',
-    meeting: '#7EB1CF',
-    health: '#7FC29B',
-    other: '#8A8A93',
+    work: '#7C9CF5',
+    study: '#B49CFF',
+    personal: '#A9A6D4',
+    meeting: '#6FC3E8',
+    health: '#6ED3A3',
+    other: '#8783B2',
   },
 } as const;
 
@@ -55,9 +69,9 @@ export const type = {
 } as const;
 
 export const shadow = {
-  card: { shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+  card: { shadowColor: '#05070E', shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
 } as const;
 
 export const motion = { fast: 140, base: 200 } as const;
 
-export const layout = { maxWidth: 720, gutter: 16 } as const;
+export const layout = { maxWidth: 720, gutter: 16, maxWidthDesktop: 1040, gutterDesktop: 32 } as const;

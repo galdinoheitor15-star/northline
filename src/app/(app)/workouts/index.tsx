@@ -31,8 +31,8 @@ export default function Workouts() {
   return (
     <Screen header={<Header title="Treinos" back right={<IconButton icon={Plus} label="Nova rotina" tone="filled" onPress={() => router.push('/workouts/routine')} />} />}>
       {inProgress && (
-        <Card style={{ borderColor: colors.silverDim }} onPress={() => router.push(`/workouts/session?id=${inProgress.id}`)} accessibilityLabel="Continuar treino em andamento">
-          <Text variant="caption" tone="silver">
+        <Card style={{ borderColor: colors.accentDim }} onPress={() => router.push(`/workouts/session?id=${inProgress.id}`)} accessibilityLabel="Continuar treino em andamento">
+          <Text variant="caption" tone="accent">
             Em andamento
           </Text>
           <Text variant="bodyMedium">{inProgress.name}</Text>
@@ -129,7 +129,7 @@ export default function Workouts() {
                     <Text variant="small" tone="muted" style={{ fontSize: 10 }}>
                       {p.maxWeightKg}
                     </Text>
-                    <View style={{ width: '100%', maxWidth: 28, height: Math.max(4, (p.maxWeightKg / maxW) * 100), backgroundColor: colors.silverDim, borderRadius: radius.sm / 2 }} />
+                    <View style={{ width: '100%', maxWidth: 28, height: Math.max(4, (p.maxWeightKg / maxW) * 100), backgroundColor: colors.accentDim, borderRadius: radius.sm / 2 }} />
                     <Text variant="small" tone="faint" style={{ fontSize: 10 }}>
                       {formatShortDate(toDateKey(new Date(p.date), tz))}
                     </Text>

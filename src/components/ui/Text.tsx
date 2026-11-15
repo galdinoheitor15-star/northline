@@ -2,7 +2,7 @@ import { Text as RNText, type TextProps } from 'react-native';
 import { colors, type as typeScale } from '@/theme/tokens';
 
 type Variant = keyof typeof typeScale;
-type Tone = 'default' | 'muted' | 'faint' | 'positive' | 'negative' | 'warning' | 'silver' | 'onSilver';
+type Tone = 'default' | 'muted' | 'faint' | 'positive' | 'negative' | 'warning' | 'accent' | 'onPrimary';
 
 const toneColor: Record<Tone, string> = {
   default: colors.text,
@@ -11,8 +11,8 @@ const toneColor: Record<Tone, string> = {
   positive: colors.positive,
   negative: colors.negative,
   warning: colors.warning,
-  silver: colors.silver,
-  onSilver: colors.onSilver,
+  accent: colors.accent,
+  onPrimary: colors.onPrimary,
 };
 
 export interface AppTextProps extends TextProps {

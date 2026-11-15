@@ -11,6 +11,7 @@ import { relativeDayLabel, toDateKey, toTimeOfDay } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
 import { getPermissionStatus, notificationsSupported, requestPermission, syncNotifications } from '@/services/notifications';
 import { useData } from '@/state/data';
+import { colors } from '@/theme/tokens';
 
 /** Central de lembretes: mostra o que está programado para os próximos 7 dias. */
 export default function NotificationCenter() {
@@ -34,7 +35,7 @@ export default function NotificationCenter() {
           </Text>
         ) : perm === 'granted' ? (
           <Row>
-            <Bell size={16} color="#4FB286" />
+            <Bell size={16} color={colors.positive} />
             <Text variant="small" style={{ flex: 1 }}>
               Notificações ativas. Lembretes dos próximos 7 dias são agendados no aparelho.
             </Text>
@@ -51,7 +52,7 @@ export default function NotificationCenter() {
           </Row>
         ) : (
           <Row>
-            <BellOff size={16} color="#D9A441" />
+            <BellOff size={16} color={colors.warning} />
             <Text variant="small" style={{ flex: 1 }}>
               {perm === 'denied' ? 'Permissão negada. Ative nas configurações do sistema.' : 'Permita notificações para receber lembretes.'}
             </Text>

@@ -51,7 +51,7 @@ export default function Welcome() {
       <View style={{ width: '100%', maxWidth: layout.maxWidth, alignSelf: 'center', paddingHorizontal: layout.gutter, flex: 1 }}>
         <View style={{ alignItems: 'center', gap: space.md, marginTop: space.xl }}>
           <LogoMark size={64} />
-          <Text variant="caption" tone="silver" style={{ letterSpacing: 5, fontSize: 13 }}>
+          <Text variant="caption" tone="accent" style={{ letterSpacing: 5, fontSize: 13 }}>
             NORTHLINE
           </Text>
           <Text variant="display" center style={{ marginTop: space.lg }}>
@@ -63,7 +63,7 @@ export default function Welcome() {
           {SLIDES.map((s) => (
             <View key={s.title} style={{ width: cardWidth, paddingRight: space.sm }}>
               <View style={{ backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: space.xl, gap: space.sm, minHeight: 150 }}>
-                <s.icon size={22} color={colors.silver} strokeWidth={1.7} />
+                <s.icon size={22} color={colors.accent} strokeWidth={1.7} />
                 <Text variant="heading">{s.title}</Text>
                 <Text variant="body" tone="muted">
                   {s.text}

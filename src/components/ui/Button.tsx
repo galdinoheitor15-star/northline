@@ -15,8 +15,8 @@ export interface ButtonProps extends Omit<PressableProps, 'style'> {
   style?: StyleProp<ViewStyle>;
 }
 
-const bg: Record<Variant, string> = { primary: colors.silver, secondary: colors.surface3, ghost: 'transparent', danger: colors.negativeDim };
-const fg: Record<Variant, string> = { primary: colors.onSilver, secondary: colors.text, ghost: colors.textMuted, danger: colors.negative };
+const bg: Record<Variant, string> = { primary: colors.primary, secondary: colors.surface3, ghost: 'transparent', danger: colors.negativeDim };
+const fg: Record<Variant, string> = { primary: colors.onPrimary, secondary: colors.text, ghost: colors.textMuted, danger: colors.negative };
 
 export function Button({ label, variant = 'primary', icon: Icon, loading, size = 'md', full, disabled, style, ...rest }: ButtonProps) {
   const inactive = disabled || loading;
@@ -79,7 +79,7 @@ export function IconButton({ icon: Icon, label, onPress, tone = 'default', size 
       })}
     >
       <Icon size={20} color={tone === 'muted' ? colors.textMuted : colors.text} strokeWidth={1.8} />
-      {badge && <View style={{ position: 'absolute', top: 9, right: 10, width: 7, height: 7, borderRadius: 4, backgroundColor: colors.silver }} />}
+      {badge && <View style={{ position: 'absolute', top: 9, right: 10, width: 7, height: 7, borderRadius: 4, backgroundColor: colors.accent }} />}
     </Pressable>
   );
 }

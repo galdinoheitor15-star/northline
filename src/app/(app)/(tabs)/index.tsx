@@ -56,11 +56,11 @@ export default function Dashboard() {
           <IconButton icon={Bell} label="Notificações e lembretes" onPress={() => router.push('/notifications')} />
           <Pressable accessibilityRole="button" accessibilityLabel="Perfil e configurações" onPress={() => router.push('/settings')} style={{ width: 34, height: 34, borderRadius: radius.pill, backgroundColor: colors.surface3, borderWidth: 1, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' }}>
             {firstName ? (
-              <Text variant="smallMedium" tone="silver">
+              <Text variant="smallMedium" tone="accent">
                 {firstName[0].toUpperCase()}
               </Text>
             ) : (
-              <Settings size={16} color={colors.silver} />
+              <Settings size={16} color={colors.accent} />
             )}
           </Pressable>
         </Row>
@@ -123,7 +123,7 @@ export default function Dashboard() {
                 <Stat label="Hoje" value={`${habits.done}/${habits.scheduled}`} />
                 <Stat label="Maior sequência ativa" value={`${bestStreak} ${bestStreak === 1 ? 'dia' : 'dias'}`} />
               </Row>
-              <ProgressBar value={habits.progress} tone={habits.progress >= 1 ? 'positive' : 'silver'} />
+              <ProgressBar value={habits.progress} tone={habits.progress >= 1 ? 'positive' : 'accent'} />
             </View>
           )}
         </Card>
