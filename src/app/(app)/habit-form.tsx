@@ -34,6 +34,7 @@ export default function HabitForm() {
         reminderEnabled: false,
         startDate: today,
         archivedAt: null,
+        monthlyTarget: null,
         createdAt: nowIso(),
         updatedAt: nowIso(),
       },

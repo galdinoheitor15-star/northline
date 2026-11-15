@@ -30,6 +30,8 @@ export function defaultProfile(id: string, displayName = ''): Profile {
     weekStartsOn: 1,
     notifications: { events: true, tasks: true, habits: true, workouts: true },
     onboardedAt: null,
+    waterGoalMl: 2000,
+    sleepGoalMinutes: 480,
     updatedAt: new Date().toISOString(),
   };
 }
@@ -117,6 +119,8 @@ export class SupabaseRepository implements Repository {
         const spec = TABLES[c];
         const select = spec.child ? `*, ${spec.child.table}(*)` : '*';
         const { data, error } = await sb.from(spec.table).select(select).limit(10000);
+        // tabela nova ainda não aplicada no servidor (PGRST205 / 42P01): segue sem ela
+        if (error && spec.optional && (error.code === 'PGRST205' || error.code === '42P01')) return;
         if (error) throw new Error(`Falha ao carregar ${c}: ${error.message}`);
         (snap as Record<string, unknown[]>)[c] = (data ?? []).map((r) => fromRow(r as unknown as Record<string, unknown>, spec));
       }),
@@ -165,6 +169,8 @@ export class SupabaseRepository implements Repository {
       weekStartsOn: data.week_starts_on,
       notifications: data.notifications,
       onboardedAt: data.onboarded_at,
+      waterGoalMl: data.water_goal_ml ?? 2000,
+      sleepGoalMinutes: data.sleep_goal_minutes ?? 480,
       updatedAt: data.updated_at,
     };
   }
@@ -172,7 +178,7 @@ export class SupabaseRepository implements Repository {
   async saveProfile(p: Profile): Promise<void> {
     const { error } = await getSupabase()
       .from('profiles')
-      .update({ display_name: p.displayName, timezone: p.timezone, default_reminder_minutes: p.defaultReminderMinutes, week_starts_on: p.weekStartsOn, notifications: p.notifications, onboarded_at: p.onboardedAt })
+      .update({ display_name: p.displayName, timezone: p.timezone, default_reminder_minutes: p.defaultReminderMinutes, week_starts_on: p.weekStartsOn, notifications: p.notifications, onboarded_at: p.onboardedAt, water_goal_ml: p.waterGoalMl, sleep_goal_minutes: p.sleepGoalMinutes })
       .eq('id', this.userId);
     if (error) throw new Error(error.message);
   }

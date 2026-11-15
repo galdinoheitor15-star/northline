@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { COLLECTIONS, type CollectionName, type Collections } from '@/data/collections';
 import { defaultProfile, emptySnapshot, type Repository, type Snapshot } from '@/data/repository';
 import { materializeRecurring } from '@/domain/finance';
+import { normalizeTask } from '@/domain/tasks';
 import { toDateKey } from '@/domain/time';
 import type { Profile } from '@/domain/types';
 import { newId, nowIso } from '@/lib/id';
@@ -39,6 +40,9 @@ export const useData = create<DataState>((set, get) => ({
     set({ status: 'loading', error: null, repo });
     try {
       const [snap, profile] = await Promise.all([repo.loadAll(), repo.loadProfile()]);
+      // dados gravados antes dos campos novos ganham valores coerentes
+      snap.tasks = snap.tasks.map(normalizeTask);
+      snap.habits = snap.habits.map((h) => ({ ...h, monthlyTarget: h.monthlyTarget ?? null }));
       set({ ...snap, profile, status: 'ready', revision: get().revision + 1 });
       // lançamentos recorrentes vencidos são materializados uma única vez (idempotente)
       const due = materializeRecurring(snap.recurring, snap.transactions, toDateKey(new Date(), profile.timezone), nowIso(), newId);

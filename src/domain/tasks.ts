@@ -1,6 +1,6 @@
 import { nextDate } from './recurrence';
 import { addDaysKey, startOfWeekKey } from './time';
-import type { DateKey, Priority, Task } from './types';
+import type { DateKey, Priority, Task, TaskStatus } from './types';
 
 export const PRIORITIES: { id: Priority; label: string }[] = [
   { id: 'high', label: 'Alta' },
@@ -70,7 +70,7 @@ export function weekProgress(tasks: Task[], today: DateKey, weekStartsOn: 0 | 1)
  * Concluir uma tarefa recorrente gera a próxima instância (sem duplicar quando já existe).
  */
 export function completeTask(task: Task, nowIso: string, todayKey: DateKey, newId: () => string, existing: Task[]): { updated: Task; next: Task | null } {
-  const updated: Task = { ...task, completedAt: nowIso, updatedAt: nowIso };
+  const updated: Task = { ...task, completedAt: nowIso, status: 'done', updatedAt: nowIso };
   if (!task.recurrence || !task.dueDate) return { updated, next: null };
   // a próxima instância nunca cai no passado: se a tarefa estava atrasada, avança até hoje
   let nd = nextDate(task.dueDate, task.recurrence, task.dueDate);
@@ -85,6 +85,7 @@ export function completeTask(task: Task, nowIso: string, todayKey: DateKey, newI
     id: newId(),
     dueDate: nd,
     completedAt: null,
+    status: 'pending',
     eventId: null,
     recurrence: { ...task.recurrence, count: remainingCount },
     subtasks: task.subtasks.map((s) => ({ ...s, id: newId(), done: false })),
@@ -95,11 +96,22 @@ export function completeTask(task: Task, nowIso: string, todayKey: DateKey, newI
 }
 
 export function uncompleteTask(task: Task, nowIso: string): Task {
-  return { ...task, completedAt: null, updatedAt: nowIso };
+  return { ...task, completedAt: null, status: 'pending', updatedAt: nowIso };
 }
 
 export function matchesSearch(t: Task, q: string): boolean {
   const s = q.trim().toLowerCase();
   if (!s) return true;
   return t.title.toLowerCase().includes(s) || (t.description ?? '').toLowerCase().includes(s) || t.tags.some((g) => g.toLowerCase().includes(s));
+}
+
+/** Marca como em andamento ou volta para pendente (concluir usa completeTask). */
+export function setTaskStatus(task: Task, status: Exclude<TaskStatus, 'done'>, nowIso: string): Task {
+  return { ...task, status, completedAt: null, updatedAt: nowIso };
+}
+
+/** Registros antigos (antes do campo status) recebem o status coerente com completedAt. */
+export function normalizeTask(t: Task): Task {
+  const status: TaskStatus = t.completedAt ? 'done' : t.status === 'in_progress' ? 'in_progress' : 'pending';
+  return t.status === status ? t : { ...t, status };
 }

@@ -194,7 +194,7 @@ export async function executeProposal(p: Proposal): Promise<ExecutionResult> {
       }
       case 'create_task': {
         const ts = nowIso();
-        const t: Task = { id: newId(), description: null, tags: [], listId: null, recurrence: null, completedAt: null, eventId: null, subtasks: [], createdAt: ts, updatedAt: ts, ...p.task, title: p.task.title.trim() };
+        const t: Task = { id: newId(), description: null, tags: [], listId: null, recurrence: null, completedAt: null, eventId: null, subtasks: [], status: 'pending', createdAt: ts, updatedAt: ts, ...p.task, title: p.task.title.trim() };
         if (!t.title) return { ok: false, message: 'Título vazio.' };
         const ok = await data.save('tasks', t);
         return ok ? { ok: true, message: `Tarefa "${t.title}" criada.` } : { ok: false, message: 'Não foi possível criar a tarefa.' };

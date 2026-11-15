@@ -43,6 +43,7 @@ export default function TaskForm() {
         completedAt: null,
         eventId: null,
         subtasks: [],
+        status: 'pending',
         createdAt: nowIso(),
         updatedAt: nowIso(),
       },

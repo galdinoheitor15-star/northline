@@ -1,5 +1,6 @@
 import type {
-  CalendarEvent, FinanceAccount, Habit, HabitLog, RecurringTransaction, SavingsGoal, Task, TaskList, Transaction, WorkoutRoutine, WorkoutSession,
+  Achievement, AppNotification, Budget, CalendarEvent, Category, FinanceAccount, Habit, HabitLog, InboxItem, PersonalGoal, RecurringTransaction, SavingsGoal, Task, TaskList, Transaction,
+  WellnessLog, WorkoutRoutine, WorkoutSession, XpEvent,
 } from '@/domain/types';
 
 export interface Collections {
@@ -14,10 +15,18 @@ export interface Collections {
   transactions: Transaction;
   recurring: RecurringTransaction;
   goals: SavingsGoal;
+  categories: Category;
+  budgets: Budget;
+  personalGoals: PersonalGoal;
+  wellness: WellnessLog;
+  inbox: InboxItem;
+  notifications: AppNotification;
+  xpEvents: XpEvent;
+  achievements: Achievement;
 }
 
 export type CollectionName = keyof Collections;
-export const COLLECTIONS: CollectionName[] = ['events', 'tasks', 'taskLists', 'habits', 'habitLogs', 'routines', 'sessions', 'accounts', 'transactions', 'recurring', 'goals'];
+export const COLLECTIONS: CollectionName[] = ['events', 'tasks', 'taskLists', 'habits', 'habitLogs', 'routines', 'sessions', 'accounts', 'transactions', 'recurring', 'goals', 'categories', 'budgets', 'personalGoals', 'wellness', 'inbox', 'notifications', 'xpEvents', 'achievements'];
 
 export interface TableSpec {
   table: string;
@@ -27,6 +36,8 @@ export interface TableSpec {
   timeColumns?: string[];
   /** colunas numeric que podem voltar como string */
   numericColumns?: string[];
+  /** tabela de migração mais recente: se ainda não existir no servidor, carrega vazia em vez de falhar */
+  optional?: boolean;
 }
 
 export const TABLES: Record<CollectionName, TableSpec> = {
@@ -41,4 +52,12 @@ export const TABLES: Record<CollectionName, TableSpec> = {
   transactions: { table: 'transactions' },
   recurring: { table: 'recurring_transactions' },
   goals: { table: 'savings_goals', child: { key: 'contributions', table: 'goal_contributions', fk: 'goal_id' } },
+  categories: { table: 'categories', optional: true },
+  budgets: { table: 'budgets', optional: true },
+  personalGoals: { table: 'personal_goals', child: { key: 'checkins', table: 'goal_checkins', fk: 'goal_id' }, numericColumns: ['target_value', 'value'], optional: true },
+  wellness: { table: 'wellness_logs', optional: true },
+  inbox: { table: 'inbox_items', optional: true },
+  notifications: { table: 'app_notifications', optional: true },
+  xpEvents: { table: 'xp_events', optional: true },
+  achievements: { table: 'achievements', optional: true },
 };

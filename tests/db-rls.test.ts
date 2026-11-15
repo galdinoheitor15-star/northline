@@ -136,3 +136,56 @@ describe('restrições de integridade', () => {
     expect(r.rows[0].n).toBe(0);
   });
 });
+
+describe('migração 0006 (evolução)', () => {
+  const CAROL = '33333333-3333-3333-3333-333333333333';
+  const DAVE = '44444444-4444-4444-4444-444444444444';
+  beforeAll(async () => {
+    await db.exec(`insert into auth.users (id, email) values ('${CAROL}', 'carol@example.com'), ('${DAVE}', 'dave@example.com') on conflict do nothing;`);
+  });
+
+  it('status da tarefa precisa bater com a conclusão', async () => {
+    await as(CAROL, async () => {
+      const t = await db.query<{ id: string; status: string }>(`insert into public.tasks (title) values ('Revisar') returning id, status`);
+      expect(t.rows[0].status).toBe('pending');
+      await db.query(`update public.tasks set status = 'in_progress' where id = '${t.rows[0].id}'`);
+      await expect(db.query(`update public.tasks set status = 'done' where id = '${t.rows[0].id}'`)).rejects.toThrow(/tasks_status_matches_completion/);
+      const ok = await db.query(`update public.tasks set status = 'done', completed_at = now() where id = '${t.rows[0].id}'`);
+      expect(ok.affectedRows).toBe(1);
+      await expect(db.query(`update public.tasks set status = 'feito' where id = '${t.rows[0].id}'`)).rejects.toThrow();
+    });
+  });
+
+  it('tabelas novas isolam os dados por usuário', async () => {
+    await as(CAROL, async () => {
+      await db.query(`insert into public.budgets (category, monthly_limit_cents) values ('Lazer', 30000)`);
+      await db.query(`insert into public.inbox_items (content, source) values ('ideia de projeto', 'voice')`);
+      await db.query(`insert into public.ai_actions (tool, input) values ('create_task', '{"title":"x"}')`);
+    });
+    const dave = await as(DAVE, () => db.query<{ n: number }>(`select (select count(*) from public.budgets) + (select count(*) from public.inbox_items) + (select count(*) from public.ai_actions) as n`));
+    expect(Number(dave.rows[0].n)).toBe(0);
+    await expect(as(DAVE, () => db.query(`insert into public.budgets (user_id, category, monthly_limit_cents) values ('${CAROL}', 'Outros', 100)`))).rejects.toThrow(/row-level security/);
+  });
+
+  it('um orçamento por categoria, um registro de bem-estar por dia e pontos sem duplicar', async () => {
+    await as(CAROL, async () => {
+      await expect(db.query(`insert into public.budgets (category, monthly_limit_cents) values ('Lazer', 100)`)).rejects.toThrow(/budgets_one_per_category/);
+      await db.query(`insert into public.wellness_logs (date, water_ml, sleep_minutes) values ('2026-11-15', 1500, 450)`);
+      await expect(db.query(`insert into public.wellness_logs (date, water_ml) values ('2026-11-15', 200)`)).rejects.toThrow(/wellness_one_per_day/);
+      await db.query(`insert into public.xp_events (kind, points, ref_id) values ('task_done', 10, 'task:1')`);
+      await expect(db.query(`insert into public.xp_events (kind, points, ref_id) values ('task_done', 10, 'task:1')`)).rejects.toThrow(/xp_events_once/);
+    });
+  });
+
+  it('categoria com nome repetido (sem diferenciar maiúsculas) é recusada', async () => {
+    await as(CAROL, async () => {
+      await db.query(`insert into public.categories (kind, name) values ('expense', 'Pets')`);
+      await expect(db.query(`insert into public.categories (kind, name) values ('expense', 'pets')`)).rejects.toThrow(/categories_unique_name/);
+    });
+  });
+
+  it('check-in de meta só em meta do próprio usuário', async () => {
+    const g = await as(CAROL, () => db.query<{ id: string }>(`insert into public.personal_goals (title, target_value, unit) values ('Correr 100 km', 100, 'km') returning id`));
+    await expect(as(DAVE, () => db.query(`insert into public.goal_checkins (goal_id, date, value) values ('${g.rows[0].id}', '2026-11-15', 5)`))).rejects.toThrow();
+  });
+});

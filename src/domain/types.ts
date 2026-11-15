@@ -57,6 +57,7 @@ export interface EventOccurrence {
 }
 
 export type Priority = 'low' | 'medium' | 'high';
+export type TaskStatus = 'pending' | 'in_progress' | 'done';
 
 export interface Subtask {
   id: ID;
@@ -80,6 +81,8 @@ export interface Task extends Timestamps {
   completedAt: string | null;
   eventId: ID | null;
   subtasks: Subtask[];
+  /** pendente, em andamento ou concluída; "done" sempre acompanha completedAt */
+  status: TaskStatus;
 }
 
 export interface TaskList extends Timestamps {
@@ -103,6 +106,8 @@ export interface Habit extends Timestamps {
   reminderEnabled: boolean;
   startDate: DateKey;
   archivedAt: string | null;
+  /** meta de dias concluídos no mês (opcional) */
+  monthlyTarget: number | null;
 }
 
 export interface HabitLog extends Timestamps {
@@ -226,5 +231,85 @@ export interface Profile {
   weekStartsOn: 0 | 1;
   notifications: NotificationPrefs;
   onboardedAt: string | null;
+  waterGoalMl: number;
+  sleepGoalMinutes: number;
   updatedAt: string;
+}
+
+// ---------- Evolução (migração 0006) ----------
+
+export interface Category extends Timestamps {
+  id: ID;
+  kind: 'expense' | 'income' | 'task';
+  name: string;
+  color: string | null;
+  icon: string | null;
+}
+
+export interface Budget extends Timestamps {
+  id: ID;
+  category: string;
+  monthlyLimitCents: number;
+}
+
+export type GoalArea = 'performance' | 'health' | 'study' | 'finance' | 'career' | 'personal' | 'other';
+
+export interface GoalCheckin {
+  id: ID;
+  date: DateKey;
+  value: number;
+  note: string | null;
+}
+
+export interface PersonalGoal extends Timestamps {
+  id: ID;
+  title: string;
+  area: GoalArea;
+  targetValue: number;
+  unit: string;
+  startDate: DateKey;
+  dueDate: DateKey | null;
+  archivedAt: string | null;
+  checkins: GoalCheckin[];
+}
+
+export interface WellnessLog extends Timestamps {
+  id: ID;
+  date: DateKey;
+  waterMl: number;
+  sleepMinutes: number | null;
+  sleepQuality: number | null;
+}
+
+export interface InboxItem extends Timestamps {
+  id: ID;
+  content: string;
+  kind: 'note' | 'idea' | 'task' | 'event';
+  source: 'text' | 'voice';
+  processedAt: string | null;
+  convertedTo: 'task' | 'event' | 'habit' | 'transaction' | null;
+  convertedId: ID | null;
+}
+
+export interface AppNotification extends Timestamps {
+  id: ID;
+  kind: 'briefing' | 'weekly_report' | 'achievement' | 'reminder' | 'system';
+  title: string;
+  body: string | null;
+  link: string | null;
+  readAt: string | null;
+}
+
+export interface XpEvent extends Timestamps {
+  id: ID;
+  kind: string;
+  points: number;
+  refId: string;
+  occurredOn: DateKey;
+}
+
+export interface Achievement extends Timestamps {
+  id: ID;
+  code: string;
+  unlockedAt: string;
 }

@@ -30,7 +30,7 @@ export function buildDemoData(now: Date): { snapshot: Snapshot; profile: Profile
 
   const task = (title: string, dueDate: string | null, extra: Partial<Task> = {}): Task => ({
     id: newId(), title, description: null, dueDate, dueTime: null, priority: 'medium', category: 'personal', tags: [], listId: null, recurrence: null,
-    reminderMinutes: null, completedAt: null, eventId: null, subtasks: [], ...base, ...extra,
+    reminderMinutes: null, completedAt: null, eventId: null, subtasks: [], ...base, ...extra, status: extra.completedAt ? 'done' : extra.status ?? 'pending',
   });
   snap.tasks = [
     task('Enviar relatório semanal', today, { priority: 'high', category: 'work', dueTime: '17:00', tags: ['trabalho'] }),
@@ -42,7 +42,7 @@ export function buildDemoData(now: Date): { snapshot: Snapshot; profile: Profile
 
   const habit = (name: string, icon: string, weekdays: number[], extra: Partial<Habit> = {}): Habit => ({
     id: newId(), name, description: null, icon, frequency: 'daily', weekdays, dailyTarget: 1, weeklyTarget: null, time: null, reminderEnabled: false,
-    startDate: addDaysKey(today, -40), archivedAt: null, ...base, ...extra,
+    startDate: addDaysKey(today, -40), archivedAt: null, monthlyTarget: null, ...base, ...extra,
   });
   const read = habit('Ler 20 páginas', 'book', [0, 1, 2, 3, 4, 5, 6], { time: '21:30' });
   const water = habit('Beber 2L de água', 'droplet', [0, 1, 2, 3, 4, 5, 6], { dailyTarget: 4 });
