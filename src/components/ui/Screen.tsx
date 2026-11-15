@@ -22,7 +22,7 @@ export function Header({ title, subtitle, back, right, large }: { title: string;
         <Text variant={large ? 'title' : 'heading'} numberOfLines={1} accessibilityRole="header">
           {title}
         </Text>
-        {subtitle && (
+        {!!subtitle && (
           <Text variant="small" tone="muted" numberOfLines={1}>
             {subtitle}
           </Text>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -17,7 +17,9 @@ import { useData } from '@/state/data';
 export default function TransactionForm() {
   const params = useLocalSearchParams<{ id?: string; type?: TransactionType }>();
   const { today } = useNow();
-  const accounts = useData((s) => s.accounts.filter((a) => !a.archivedAt));
+  // seletor estável: filtrar dentro do seletor cria um array novo a cada leitura e o zustand v5 entra em loop
+  const allAccounts = useData((s) => s.accounts);
+  const accounts = useMemo(() => allAccounts.filter((a) => !a.archivedAt), [allAccounts]);
   const existing = useData((s) => s.transactions.find((t) => t.id === params.id));
   const recurringRule = useData((s) => s.recurring.find((r) => r.id === existing?.recurringId));
   const [t, setT] = useState<Transaction>(() => existing ?? newTransaction({ type: params.type ?? 'expense', amountCents: 0, date: today, accountId: accounts[0]?.id ?? null, category: '' }));

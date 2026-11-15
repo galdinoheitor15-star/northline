@@ -11,7 +11,7 @@ import { MonthGrid } from './MonthGrid';
 export function Field({ label, error, hint, children }: { label?: string; error?: string; hint?: string; children: ReactNode }) {
   return (
     <View style={{ gap: 6 }}>
-      {label && (
+      {!!label && (
         <Text variant="smallMedium" tone="muted">
           {label}
         </Text>

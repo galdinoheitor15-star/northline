@@ -44,6 +44,19 @@ Verificação feita em 29/10/2026: `npm run check` (tsc + ESLint + 79 testes Vit
 - ⏳ Modo offline com fila de reenvio para a conta Supabase (hoje a gravação exige conexão e é revertida com aviso se falhar)
 - ⏳ Integração bancária (fora do escopo da v1, estrutura preparada em `finance_accounts.provider`)
 
+## Backend configurado (29/10/2026)
+
+- Projeto Supabase `rmehewjjepjnrtudipju` (us-east-1): as 5 migrações foram aplicadas, as 5 Edge Functions publicadas, os segredos de cifra/OAuth enviados e as URLs de login configuradas.
+- Verificado: as funções recusam chamadas sem sessão (401) e a API do banco não devolve linhas a quem não está logado.
+- O `.env` local aponta para o projeto. O APK gerado antes **não** tem essas variáveis: é preciso cadastrá-las no EAS e gerar um novo build.
+- Ainda faltam: `ANTHROPIC_API_KEY`, `TRANSCRIPTION_API_KEY` e as credenciais do Google.
+
+## Correções (02/11/2026)
+
+- ✅ Nova movimentação (Despesa/Receita/Transferir) travava com "Maximum update depth exceeded": o seletor de contas filtrava dentro do `useData`, devolvendo um array novo a cada leitura (loop no zustand v5). Agora lê `s.accounts` e filtra com `useMemo`.
+- ✅ Aporte/retirada em Metas mostrava "Unexpected text node": ao fechar a folha o título virava `''` e `{title && …}` renderizava a string vazia dentro de uma `View`. `Sheet` e os demais componentes de UI com textos opcionais passaram a usar `!!`.
+- Verificado na web em modo demonstração (os três tipos de movimentação e aporte de R$ 200) sem overlay nem aviso; `npm run check` passando.
+
 ## O que você precisa configurar
 
 1. Projeto Supabase → `.env` com URL e anon key → `npx supabase db push` → URLs de redirecionamento do Auth.

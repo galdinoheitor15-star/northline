@@ -30,7 +30,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
       >
         <View style={{ width: '100%', maxWidth: layout.maxWidth, backgroundColor: colors.surface, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, borderWidth: 1, borderColor: colors.border, paddingBottom: insets.bottom + space.lg, paddingHorizontal: space.lg, paddingTop: space.sm }}>
           <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: colors.borderStrong, marginBottom: space.md }} />
-          {title && (
+          {!!title && (
             <Text variant="heading" style={{ marginBottom: space.md }}>
               {title}
             </Text>
@@ -74,7 +74,7 @@ export function ConfirmHost() {
       <View style={{ flex: 1, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center', padding: space.xl }}>
         <View accessibilityRole="alert" style={{ width: '100%', maxWidth: 380, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: space.xl, gap: space.md }}>
           <Text variant="heading">{req?.title}</Text>
-          {req?.message && (
+          {!!req?.message && (
             <Text variant="body" tone="muted">
               {req.message}
             </Text>

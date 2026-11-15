@@ -28,7 +28,7 @@ export function SectionHeader({ title, action, onAction, icon: Icon }: { title: 
           {title}
         </Text>
       </View>
-      {action && (
+      {!!action && (
         <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
           <Text variant="smallMedium" tone="silver">
             {action}
@@ -163,7 +163,7 @@ export function ListRow({ title, subtitle, icon: Icon, right, onPress, danger, c
         <Text variant="bodyMedium" tone={danger ? 'negative' : 'default'}>
           {title}
         </Text>
-        {subtitle && (
+        {!!subtitle && (
           <Text variant="small" tone="muted">
             {subtitle}
           </Text>
@@ -196,7 +196,7 @@ export function EmptyState({ icon: Icon, title, description, action, onAction }:
       <Text variant="bodyMedium" center>
         {title}
       </Text>
-      {description && (
+      {!!description && (
         <Text variant="small" tone="muted" center style={{ maxWidth: 300 }}>
           {description}
         </Text>
@@ -215,7 +215,7 @@ export function Stat({ label, value, tone = 'default', hint }: { label: string; 
       <Text variant="heading" tone={tone} style={{ fontVariant: ['tabular-nums'] }}>
         {value}
       </Text>
-      {hint && (
+      {!!hint && (
         <Text variant="small" tone="faint">
           {hint}
         </Text>
