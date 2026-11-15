@@ -3,9 +3,9 @@
 import { detachOccurrence, draftRange, validateEventDraft, type EventDraft } from '@/domain/events';
 import { applyCheck } from '@/domain/habits';
 import type { Proposal } from '@/domain/proposals';
-import { completeTask, uncompleteTask } from '@/domain/tasks';
+import { completeTask, setTaskStatus, uncompleteTask } from '@/domain/tasks';
 import { toDateKey, toTimeOfDay } from '@/domain/time';
-import type { CalendarEvent, Habit, Task, Transaction } from '@/domain/types';
+import type { CalendarEvent, Habit, Task, TaskStatus, Transaction } from '@/domain/types';
 import { newId, nowIso } from '@/lib/id';
 import { useData } from './data';
 import { useIntegrations } from './integrations';
@@ -114,6 +114,14 @@ export async function cancelEvent(ev: CalendarEvent, scope: SeriesScope, occurre
     return data.save('events', [ev, ...overrides].map((e) => ({ ...e, status: 'cancelled' as const, syncStatus: 'pending' as const, updatedAt: nowIso() })));
   }
   return data.remove('events', [ev.id, ...overrides.map((o) => o.id)]);
+}
+
+/** Muda o status pelo seletor: concluir reaproveita toggleTask (gera a próxima recorrência). */
+export async function setStatus(task: Task, status: TaskStatus): Promise<void> {
+  if (status === task.status) return;
+  if (status === 'done') return toggleTask(task);
+  const base = task.completedAt ? uncompleteTask(task, nowIso()) : task;
+  await useData.getState().save('tasks', setTaskStatus(base, status, nowIso()));
 }
 
 export async function toggleTask(task: Task): Promise<void> {

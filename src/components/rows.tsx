@@ -105,6 +105,11 @@ export function TaskRow({ task, today, nowTime }: { task: Task; today: string; n
               {subDone}/{task.subtasks.length}
             </Text>
           )}
+          {task.status === 'in_progress' && (
+            <Text variant="small" tone="accent">
+              Em andamento
+            </Text>
+          )}
           {task.recurrence && <Repeat size={12} color={colors.textFaint} />}
           {task.tags.slice(0, 2).map((t) => (
             <Text key={t} variant="small" tone="faint">

@@ -72,3 +72,11 @@ Verificação feita em 29/10/2026: `npm run check` (tsc + ESLint + 79 testes Vit
 - ✅ Coleções novas na camada de dados; dados antigos recebem status coerente ao carregar.
 - 🔒 A migração ainda precisa ser aplicada no projeto Supabase (`npx.cmd supabase@latest db push --linked`, confirmação no terminal).
 - ⏳ Fase 3: painel novo, status e ordenação de tarefas, metas mensais de hábitos.
+
+## Evolução — Fase 3: organização (15/11/2026)
+
+- ✅ Painel novo: relógio, próxima atividade (compromisso em andamento ou próximo, ou tarefa com horário, com contagem regressiva), progresso do dia (tarefas + hábitos), tarefas prioritárias, hábitos pendentes com marcação rápida, visão da semana, finanças e performance. Duas colunas no desktop, coluna única no celular. Regras em `src/domain/dashboard.ts` (testadas).
+- ✅ Tarefas: status pendente / em andamento / concluída (seletor no formulário, selo na lista, filtro "Em andamento") e ordenação por prazo, prioridade, recentes ou A–Z. Verificado na web: o status persiste após recarregar.
+- ✅ Hábitos: meta mensal opcional (dias no mês) no formulário, progresso no detalhe e na lista.
+- `npm run check` passando com 94 testes.
+- ⏳ Fase 4: Northline AI (execução de ações com "desfazer", briefing diário, planejamento da semana, relatório semanal, captura rápida). Depende de `ANTHROPIC_API_KEY`.

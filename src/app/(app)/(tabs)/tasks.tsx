@@ -9,7 +9,7 @@ import { Card, Chip, EmptyState, ProgressBar, Row, Segmented, Stat } from '@/com
 import { confirm, Sheet, toast } from '@/components/ui/Overlay';
 import { Header, Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { bucketOf, daySummary, matchesSearch, PRIORITIES, sortTasks, weekProgress } from '@/domain/tasks';
+import { bucketOf, daySummary, matchesSearch, PRIORITIES, sortTasks, sortTasksBy, TASK_SORTS, weekProgress, type TaskSort } from '@/domain/tasks';
 import { addDaysKey, relativeDayLabel, startOfWeekKey, toDateKey } from '@/domain/time';
 import type { Priority, Task } from '@/domain/types';
 import { useNow } from '@/hooks/useNow';
@@ -17,7 +17,7 @@ import { newId, nowIso } from '@/lib/id';
 import { useData } from '@/state/data';
 import { space } from '@/theme/tokens';
 
-type ListKey = 'today' | 'upcoming' | 'overdue' | 'done' | 'all' | `list:${string}`;
+type ListKey = 'today' | 'upcoming' | 'overdue' | 'in_progress' | 'done' | 'all' | `list:${string}`;
 
 export default function Tasks() {
   const { today, time, tz } = useNow();
@@ -26,6 +26,7 @@ export default function Tasks() {
   const weekStartsOn = useData((s) => s.profile.weekStartsOn);
   const [view, setView] = useState<'list' | 'week'>('list');
   const [list, setList] = useState<ListKey>('today');
+  const [sortBy, setSortBy] = useState<TaskSort>('due');
   const [priority, setPriority] = useState<Priority | null>(null);
   const [q, setQ] = useState('');
   const [newListOpen, setNewListOpen] = useState(false);
@@ -39,11 +40,12 @@ export default function Tasks() {
     if (list === 'today') r = r.filter((t) => ['today', 'overdue'].includes(bucketOf(t, today)) || (t.completedAt && toDateKey(new Date(t.completedAt), tz) === today));
     else if (list === 'upcoming') r = r.filter((t) => bucketOf(t, today) === 'upcoming');
     else if (list === 'overdue') r = r.filter((t) => bucketOf(t, today) === 'overdue');
+    else if (list === 'in_progress') r = r.filter((t) => t.status === 'in_progress');
     else if (list === 'done') r = r.filter((t) => !!t.completedAt);
     else if (list === 'all') r = r.filter((t) => !t.completedAt);
     else r = r.filter((t) => t.listId === list.slice(5));
-    return sortTasks(r);
-  }, [tasks, q, priority, list, today, tz]);
+    return sortTasksBy(r, sortBy);
+  }, [tasks, q, priority, list, today, tz, sortBy]);
 
   const counts = {
     today: tasks.filter((t) => ['today', 'overdue'].includes(bucketOf(t, today))).length,
@@ -89,6 +91,7 @@ export default function Tasks() {
             <Chip label={`Próximas · ${counts.upcoming}`} selected={list === 'upcoming'} onPress={() => setList('upcoming')} />
             <Chip label={`Atrasadas · ${counts.overdue}`} selected={list === 'overdue'} onPress={() => setList('overdue')} />
             <Chip label="Todas pendentes" selected={list === 'all'} onPress={() => setList('all')} />
+            <Chip label={`Em andamento · ${tasks.filter((t) => t.status === 'in_progress').length}`} selected={list === 'in_progress'} onPress={() => setList('in_progress')} />
             <Chip label="Concluídas" selected={list === 'done'} onPress={() => setList('done')} />
             {lists.map((l) => (
               <Chip key={l.id} label={l.name} selected={list === `list:${l.id}`} onPress={() => setList(`list:${l.id}`)} />
@@ -103,6 +106,14 @@ export default function Tasks() {
             <Chip label="Todas" selected={!priority} onPress={() => setPriority(null)} />
             {PRIORITIES.map((p) => (
               <Chip key={p.id} label={p.label} selected={priority === p.id} onPress={() => setPriority(p.id)} />
+            ))}
+          </Row>
+          <Row gap={space.sm} wrap>
+            <Text variant="small" tone="muted">
+              Ordenar:
+            </Text>
+            {TASK_SORTS.map((o) => (
+              <Chip key={o.id} label={o.label} selected={sortBy === o.id} onPress={() => setSortBy(o.id)} />
             ))}
           </Row>
           <Card>

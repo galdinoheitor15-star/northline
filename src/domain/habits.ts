@@ -148,3 +148,12 @@ export function heatmap(h: Habit, logs: HabitLog[], from: DateKey, to: DateKey, 
     return { key, state: key === today ? 'future' : 'missed' };
   });
 }
+
+/** Meta mensal: dias com a meta diária atingida no mês de `today`, até hoje. */
+export function monthProgress(h: Habit, logs: HabitLog[], today: DateKey): { done: number; target: number | null; progress: number } {
+  const map = logsByDate(logs, h.id);
+  const monthStart = `${today.slice(0, 8)}01`;
+  const done = rangeKeys(monthStart, today).filter((k) => isCompletedOn(h, map, k)).length;
+  const target = h.monthlyTarget ?? null;
+  return { done, target, progress: target ? Math.min(1, done / target) : 0 };
+}

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dayProgress, nextActivity, pendingHabits, priorityTasks, relativeStart, weekOverview } from '@/domain/dashboard';
+import { normalizeTask, setTaskStatus, sortTasksBy } from '@/domain/tasks';
+import { monthProgress } from '@/domain/habits';
 import { zonedToUtc } from '@/domain/time';
 import type { CalendarEvent, Habit, HabitLog, Task } from '@/domain/types';
 
@@ -71,5 +73,39 @@ describe('painel', () => {
   it('texto relativo do início', () => {
     expect(relativeStart(new Date(now.getTime() + 25 * 60_000), now, tz, '10:25')).toBe('em 25 min');
     expect(relativeStart(zonedToUtc('2026-11-16', '09:00', tz), now, tz, '09:00')).toBe('amanhã às 09:00');
+  });
+});
+
+
+describe('tarefas: status e ordenação', () => {
+  it('em andamento e normalização de registros antigos', () => {
+    const t = task({ title: 'A' });
+    const started = setTaskStatus(t, 'in_progress', iso);
+    expect(started).toMatchObject({ status: 'in_progress', completedAt: null });
+    expect(normalizeTask({ ...t, completedAt: iso, status: undefined as never }).status).toBe('done');
+    expect(normalizeTask({ ...t, status: undefined as never }).status).toBe('pending');
+  });
+
+  it('ordena por prioridade, recentes e alfabética, com concluídas no fim', () => {
+    const list = [
+      task({ title: 'beta', priority: 'low', createdAt: '2026-11-01T00:00:00Z' }),
+      task({ title: 'Alfa', priority: 'high', createdAt: '2026-11-03T00:00:00Z' }),
+      task({ title: 'gama', priority: 'medium', createdAt: '2026-11-02T00:00:00Z', completedAt: iso, status: 'done' }),
+      task({ title: 'delta', priority: 'medium', createdAt: '2026-11-04T00:00:00Z' }),
+    ];
+    expect(sortTasksBy(list, 'priority').map((t) => t.title)).toEqual(['Alfa', 'delta', 'beta', 'gama']);
+    expect(sortTasksBy(list, 'recent').map((t) => t.title)).toEqual(['delta', 'Alfa', 'beta', 'gama']);
+    expect(sortTasksBy(list, 'title').map((t) => t.title)).toEqual(['Alfa', 'beta', 'delta', 'gama']);
+  });
+});
+
+
+describe('hábitos: meta mensal', () => {
+  it('conta dias concluídos no mês até hoje', () => {
+    const h = habit({ monthlyTarget: 20, dailyTarget: 2 });
+    const log = (date: string, count: number): HabitLog => ({ id: date, habitId: h.id, date, count, createdAt: iso, updatedAt: iso });
+    const logs = [log('2026-10-31', 2), log('2026-11-01', 2), log('2026-11-02', 1), log('2026-11-10', 2)];
+    expect(monthProgress(h, logs, '2026-11-15')).toEqual({ done: 2, target: 20, progress: 0.1 });
+    expect(monthProgress({ ...h, monthlyTarget: null }, logs, '2026-11-15').target).toBeNull();
   });
 });

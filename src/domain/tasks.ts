@@ -115,3 +115,29 @@ export function normalizeTask(t: Task): Task {
   const status: TaskStatus = t.completedAt ? 'done' : t.status === 'in_progress' ? 'in_progress' : 'pending';
   return t.status === status ? t : { ...t, status };
 }
+
+export const TASK_STATUSES: { id: TaskStatus; label: string }[] = [
+  { id: 'pending', label: 'Pendente' },
+  { id: 'in_progress', label: 'Em andamento' },
+  { id: 'done', label: 'Concluída' },
+];
+
+export type TaskSort = 'due' | 'priority' | 'recent' | 'title';
+export const TASK_SORTS: { id: TaskSort; label: string }[] = [
+  { id: 'due', label: 'Prazo' },
+  { id: 'priority', label: 'Prioridade' },
+  { id: 'recent', label: 'Recentes' },
+  { id: 'title', label: 'A–Z' },
+];
+
+/** Ordenação escolhida pelo usuário; concluídas sempre por último. */
+export function sortTasksBy(tasks: Task[], by: TaskSort): Task[] {
+  if (by === 'due') return sortTasks(tasks);
+  const dueKey = (t: Task) => (t.dueDate ?? '9999-12-31') + (t.dueTime ?? '99:99');
+  return [...tasks].sort((a, b) => {
+    if (isDone(a) !== isDone(b)) return isDone(a) ? 1 : -1;
+    if (by === 'priority') return PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] || dueKey(a).localeCompare(dueKey(b));
+    if (by === 'recent') return b.createdAt.localeCompare(a.createdAt);
+    return a.title.localeCompare(b.title, 'pt-BR', { sensitivity: 'base' });
+  });
+}

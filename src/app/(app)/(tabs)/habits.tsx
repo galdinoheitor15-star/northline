@@ -7,7 +7,7 @@ import { IconButton } from '@/components/ui/Button';
 import { Card, Chip, EmptyState, ProgressBar, Row, Stat } from '@/components/ui/primitives';
 import { Header, Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { completionRate, computeStreak, habitsTodaySummary, isScheduledOn, logsByDate } from '@/domain/habits';
+import { completionRate, computeStreak, habitsTodaySummary, isScheduledOn, logsByDate, monthProgress } from '@/domain/habits';
 import { addDaysKey, startOfWeekKey, WEEKDAYS_LETTER, weekdayOfKey } from '@/domain/time';
 import type { Habit } from '@/domain/types';
 import { useNow } from '@/hooks/useNow';
@@ -87,6 +87,7 @@ function HabitCard({ habit: h, today, weekDays }: { habit: Habit; today: string;
             <Text variant="small" tone="muted">
               {streak.current} {streak.unit}
               {h.frequency === 'weekly' ? ` · ${weekDone}/${h.weeklyTarget} nesta semana` : target > 1 ? ` · ${count}/${target} hoje` : ''}
+              {h.monthlyTarget ? ` · mês ${monthProgress(h, logs, today).done}/${h.monthlyTarget}` : ''}
               {!scheduledToday && h.frequency === 'daily' ? ' · não programado hoje' : ''}
             </Text>
           </Row>

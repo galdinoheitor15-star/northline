@@ -4,11 +4,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Archive, ArchiveRestore, Pencil, Trash2 } from 'lucide-react-native';
 import { HabitIcon } from '@/components/HabitIcon';
 import { Button, IconButton } from '@/components/ui/Button';
-import { Card, Row, SectionHeader, Stat } from '@/components/ui/primitives';
+import { Card, ProgressBar, Row, SectionHeader, Stat } from '@/components/ui/primitives';
 import { confirm, toast } from '@/components/ui/Overlay';
 import { Header, Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { completionRate, computeStreak, heatmap, logsByDate } from '@/domain/habits';
+import { completionRate, computeStreak, heatmap, logsByDate, monthProgress } from '@/domain/habits';
 import { describeRecurrence } from '@/domain/recurrence';
 import { addDaysKey, formatShortDate, startOfMonthKey, startOfWeekKey, WEEKDAYS_LETTER } from '@/domain/time';
 import { useNow } from '@/hooks/useNow';
@@ -41,6 +41,7 @@ export default function HabitDetail() {
   const streak = computeStreak(habit, logs, today, weekStartsOn);
   const week = completionRate(habit, logs, startOfWeekKey(today, weekStartsOn), addDaysKey(startOfWeekKey(today, weekStartsOn), 6), today);
   const month = completionRate(habit, logs, startOfMonthKey(today), today, today);
+  const goal = monthProgress(habit, logs, today);
   const total = [...logsByDate(logs, habit.id).values()].filter((c) => c >= Math.max(1, habit.dailyTarget)).length;
   const map = logsByDate(logs, habit.id);
   const sel = selected ?? today;
@@ -103,6 +104,20 @@ export default function HabitDetail() {
         </Row>
       </Card>
 
+      {goal.target != null && (
+        <Card>
+          <SectionHeader title="Meta do mês" />
+          <Row style={{ justifyContent: 'space-between', marginBottom: space.sm }}>
+            <Text variant="heading">
+              {goal.done} de {goal.target} dias
+            </Text>
+            <Text variant="small" tone={goal.progress >= 1 ? 'positive' : 'muted'}>
+              {goal.progress >= 1 ? 'Meta atingida' : `Faltam ${goal.target - goal.done}`}
+            </Text>
+          </Row>
+          <ProgressBar value={goal.progress} tone={goal.progress >= 1 ? 'positive' : 'accent'} />
+        </Card>
+      )}
       <Card>
         <SectionHeader title="Calendário de consistência" />
         <View style={{ flexDirection: 'row', gap: 4 }}>

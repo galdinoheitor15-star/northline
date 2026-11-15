@@ -6,15 +6,15 @@ import { CategoryPicker, RecurrencePicker, ReminderPicker } from '@/components/p
 import { Checkbox } from '@/components/rows';
 import { Button, IconButton } from '@/components/ui/Button';
 import { DateField, Field, TextField, TimeField } from '@/components/ui/Input';
-import { Card, Chip, ChipRow, Row } from '@/components/ui/primitives';
+import { Card, Chip, ChipRow, Row, Segmented } from '@/components/ui/primitives';
 import { confirm, toast } from '@/components/ui/Overlay';
 import { Header, Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { PRIORITIES } from '@/domain/tasks';
+import { PRIORITIES, TASK_STATUSES } from '@/domain/tasks';
 import type { Task } from '@/domain/types';
 import { useNow } from '@/hooks/useNow';
 import { newId, nowIso } from '@/lib/id';
-import { convertTaskToEvent, toggleTask } from '@/state/actions';
+import { convertTaskToEvent, setStatus } from '@/state/actions';
 import { useData } from '@/state/data';
 import { colors, space } from '@/theme/tokens';
 
@@ -107,10 +107,10 @@ export default function TaskForm() {
     >
       {!isNew && existing && (
         <Card>
-          <Row>
-            <Checkbox checked={!!existing.completedAt} onPress={() => void toggleTask(existing)} label="Concluída" />
-            <Text style={{ flex: 1 }}>{existing.completedAt ? 'Concluída' : 'Marcar como concluída'}</Text>
-          </Row>
+          <Text variant="small" tone="muted" style={{ marginBottom: space.sm }}>
+            Status
+          </Text>
+          <Segmented options={TASK_STATUSES.map((s) => ({ value: s.id, label: s.label }))} value={existing.status} onChange={(st) => void setStatus(existing, st)} />
         </Card>
       )}
       <TextField label="Título" value={t.title} onChangeText={(title) => patch({ title })} placeholder="O que precisa ser feito?" error={error} autoFocus={isNew} maxLength={200} />

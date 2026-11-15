@@ -100,6 +100,14 @@ export default function HabitForm() {
           ))}
         </ChipRow>
       </Field>
+      <Field label="Meta mensal (dias no mês)" hint="Opcional. Ex.: 20 dias de leitura em novembro.">
+        <ChipRow>
+          <Chip label="Sem meta" selected={h.monthlyTarget == null} onPress={() => patch({ monthlyTarget: null })} />
+          {[8, 12, 16, 20, 25, 30].map((n) => (
+            <Chip key={n} label={`${n} dias`} selected={h.monthlyTarget === n} onPress={() => patch({ monthlyTarget: n })} />
+          ))}
+        </ChipRow>
+      </Field>
       <TimeField label="Horário (opcional)" value={h.time} onChange={(time) => patch({ time, reminderEnabled: time ? h.reminderEnabled : false })} allowEmpty presets={['07:00', '12:00', '18:00', '21:30']} />
       <ToggleRow title="Lembrete no horário" subtitle={notificationsSupported ? undefined : 'Lembretes funcionam no app Android/iOS.'} value={h.reminderEnabled} onChange={(reminderEnabled) => patch({ reminderEnabled })} />
       <DateField label="Início" value={h.startDate} onChange={(startDate) => startDate && patch({ startDate })} today={today} />
