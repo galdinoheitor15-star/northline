@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
-import { Bell, CalendarClock, CalendarDays, CalendarPlus, Check, Dumbbell, Flame, ListTodo, Plus, Repeat, Settings, Wallet } from 'lucide-react-native';
+import { Bell, CalendarClock, CalendarDays, CalendarPlus, Check, Dumbbell, Flame, ListTodo, Newspaper, Plus, Repeat, Settings, Wallet } from 'lucide-react-native';
 import { AssistantCard } from '@/components/AssistantCard';
 import { LogoMark } from '@/components/brand/Logo';
 import { HabitIcon } from '@/components/HabitIcon';
@@ -17,6 +17,7 @@ import { computeStreak, logsByDate } from '@/domain/habits';
 import { expandEvents } from '@/domain/recurrence';
 import { capitalize, endOfDayUtc, formatLongDate, greeting, parseKey, relativeDayLabel, startOfDayUtc, toDateKey, toTimeOfDay, WEEKDAYS_SHORT, weekdayOfKey } from '@/domain/time';
 import { lastSession, nextScheduledWorkout } from '@/domain/workouts';
+import { dailyBriefing } from '@/domain/reports';
 import { useIsDesktop } from '@/hooks/useLayout';
 import { useNow } from '@/hooks/useNow';
 import { checkHabit } from '@/state/actions';
@@ -110,6 +111,16 @@ export default function Dashboard() {
           </Text>
         </View>
       )}
+    </Card>
+  );
+
+  const briefing = dailyBriefing(d, now, tz);
+  const briefingCard = (
+    <Card onPress={() => router.push('/briefing')} accessibilityLabel="Briefing do dia">
+      <SectionHeader title="Briefing do dia" icon={Newspaper} action="Abrir" onAction={() => router.push('/briefing')} />
+      <Text variant="small" tone="muted" numberOfLines={3}>
+        {briefing.lines.slice(0, 2).join(' ')}
+      </Text>
     </Card>
   );
 
@@ -329,6 +340,7 @@ export default function Dashboard() {
           left={
             <>
               {nextCard}
+              {briefingCard}
               <AssistantCard />
               {agendaCard}
               {prioritiesCard}
@@ -352,6 +364,7 @@ export default function Dashboard() {
   return (
     <Screen tabBarSpace header={header}>
       {nextCard}
+      {briefingCard}
       <AssistantCard />
       {progressCard}
       {prioritiesCard}

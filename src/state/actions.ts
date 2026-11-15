@@ -218,6 +218,39 @@ export async function executeProposal(p: Proposal): Promise<ExecutionResult> {
         await checkHabit(h, p.date);
         return { ok: true, message: `"${h.name}" registrado.` };
       }
+      case 'plan_week': {
+        // cada bloco vira um compromisso ligado à tarefa (sem duplicar se a tarefa já ganhou horário)
+        let created = 0;
+        for (const b of p.blocks) {
+          const t = useData.getState().tasks.find((x) => x.id === b.taskId);
+          if (!t || t.eventId || t.completedAt) continue;
+          const ev = await createEvent(
+            { title: b.title, date: b.date, startTime: b.startTime, durationMinutes: b.durationMinutes, timezone: data.profile.timezone, category: t.category, reminderMinutes: data.profile.defaultReminderMinutes, recurrence: null },
+            { source: 'assistant', taskId: t.id },
+          );
+          if (ev) {
+            await useData.getState().save('tasks', { ...t, eventId: ev.id, updatedAt: nowIso() });
+            created++;
+          }
+        }
+        return created ? { ok: true, message: `${created} bloco(s) adicionados à agenda.`, navigate: '/agenda' } : { ok: false, message: 'Nenhum bloco foi adicionado (as tarefas mudaram desde o plano).' };
+      }
+      case 'create_habit': {
+        const name = p.habit.name.trim();
+        if (!name) return { ok: false, message: 'Nome vazio.' };
+        const ts = nowIso();
+        const h: Habit = {
+          id: newId(), name, description: null, icon: 'check', frequency: 'daily', weekdays: p.habit.weekdays.length ? p.habit.weekdays : [0, 1, 2, 3, 4, 5, 6], dailyTarget: 1, weeklyTarget: null,
+          time: p.habit.time, reminderEnabled: !!p.habit.time, startDate: toDateKey(new Date(), data.profile.timezone), archivedAt: null, monthlyTarget: null, createdAt: ts, updatedAt: ts,
+        };
+        const ok = await data.save('habits', h);
+        return ok ? { ok: true, message: `Hábito "${name}" criado.` } : { ok: false, message: 'Não foi possível criar o hábito.' };
+      }
+      case 'capture': {
+        const ts = nowIso();
+        const ok = await data.save('inbox', { id: newId(), content: p.content.trim().slice(0, 2000), kind: p.captureKind, source: 'text', processedAt: null, convertedTo: null, convertedId: null, createdAt: ts, updatedAt: ts });
+        return ok ? { ok: true, message: 'Guardado na captura rápida.' } : { ok: false, message: 'Não foi possível guardar.' };
+      }
       case 'log_workout':
         return { ok: true, message: 'Abrindo registro de treino.', navigate: p.routineId ? `/workouts/session?routineId=${p.routineId}` : '/workouts/session' };
     }

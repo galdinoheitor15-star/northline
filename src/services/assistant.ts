@@ -53,3 +53,11 @@ export async function askAssistant(text: string, history: ChatTurn[], pending: P
     return { ...local(text, pending), notice: `Assistente com IA indisponível (${reason}). Usei a interpretação local.` };
   }
 }
+
+/** Texto da IA para o briefing diário ou o relatório semanal (o servidor guarda por período: gera uma vez). */
+export async function writeReport(mode: 'briefing' | 'weekly', report: object, periodStart: string): Promise<string> {
+  const d = useData.getState();
+  const r = await callFunction<{ text: string }>('assistant', { mode, report, periodStart, timezone: d.profile.timezone });
+  if (!r.text) throw new FunctionError('A IA não retornou texto.', 502);
+  return r.text;
+}

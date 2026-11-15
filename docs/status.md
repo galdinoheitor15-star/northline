@@ -80,3 +80,12 @@ Verificação feita em 29/10/2026: `npm run check` (tsc + ESLint + 79 testes Vit
 - ✅ Hábitos: meta mensal opcional (dias no mês) no formulário, progresso no detalhe e na lista.
 - `npm run check` passando com 94 testes.
 - ⏳ Fase 4: Northline AI (execução de ações com "desfazer", briefing diário, planejamento da semana, relatório semanal, captura rápida). Depende de `ANTHROPIC_API_KEY`.
+
+## Evolução — Fase 4: Northline AI (15/11/2026)
+
+- ✅ Smart Planning (`src/domain/planner.ts`): "Organize minha semana" encaixa tarefas pendentes (atrasadas e de alta prioridade primeiro) nos horários livres, respeitando compromissos, prazo e limite por dia; o plano vira compromissos ligados às tarefas após confirmar. Verificado na web.
+- ✅ Daily Briefing e Weekly Intelligence (`src/domain/reports.ts`, tela `/briefing`): agenda, prioridades, atrasos, hábitos pendentes, primeiro bloco livre; números da semana e recomendações. Cartão no painel. Com a IA ligada, o texto é escrito pelo Claude e guardado em `ai_reports` (gera uma vez por dia/semana).
+- ✅ Captura rápida (`/inbox`): texto ou voz, vira tarefa ou pedido ao assistente.
+- ✅ Assistente local entende "organize minha semana", "analise minha produtividade", "resumo do meu dia", "crie uma meta de X todos os dias" e "ideia: ...".
+- ✅ Função `assistant` (servidor): a IA EXECUTA criar tarefa, compromisso (se houver conflito vira prévia), receita/despesa, hábito, registro de hábito, conclusão de tarefa e captura, cada uma registrada em `ai_actions`; alterar/cancelar segue com confirmação. O app mostra "Feito" com **Desfazer**. `deno check` passando.
+- 🔒 Falta: publicar a função (`npx.cmd supabase@latest functions deploy assistant --use-api --yes`), aplicar a migração 0006 e configurar `ANTHROPIC_API_KEY`. Até lá, tudo acima funciona com o interpretador local.

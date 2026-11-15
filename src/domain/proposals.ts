@@ -36,7 +36,10 @@ export type Proposal =
       tx: { type: 'income' | 'expense'; amountCents: number; category: string; description: string | null; date: DateKey; accountId: string | null };
     })
   | (Base & { kind: 'log_habit'; habitId: string; habitName: string; date: DateKey })
-  | (Base & { kind: 'log_workout'; routineId: string | null; name: string });
+  | (Base & { kind: 'log_workout'; routineId: string | null; name: string })
+  | (Base & { kind: 'plan_week'; blocks: { taskId: string; title: string; date: string; startTime: string; durationMinutes: number; reason: string }[] })
+  | (Base & { kind: 'create_habit'; habit: { name: string; weekdays: number[]; time: string | null } })
+  | (Base & { kind: 'capture'; content: string; captureKind: 'idea' | 'note' | 'task' | 'event' });
 
 export type ProposalKind = Proposal['kind'];
 
@@ -46,6 +49,17 @@ export interface AssistantReply {
   /** Quando falta informação, o assistente guarda o pedido parcial e pergunta. */
   pending?: PendingRequest | null;
   engine: 'local' | 'ai';
+  /** ações que a IA já executou no servidor (criar/registrar), com registro para desfazer */
+  actions?: ExecutedActionInfo[];
+}
+
+export interface ExecutedActionInfo {
+  id: string;
+  tool: string;
+  summary: string;
+  entityTable: string;
+  entityId: string;
+  undoable: boolean;
 }
 
 export interface PendingRequest {

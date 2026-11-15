@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Bell, CalendarDays, Dumbbell, Link2, Settings, Sparkles, User, Wallet, Database } from 'lucide-react-native';
+import { Bell, CalendarDays, Database, Dumbbell, Inbox as InboxIcon, Link2, Newspaper, Settings, Sparkles, User, Wallet } from 'lucide-react-native';
 import { Divider, Group, ListRow } from '@/components/ui/primitives';
 import { Header, Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -13,11 +13,15 @@ export default function More() {
       <Group>
         <ListRow icon={CalendarDays} title="Agenda" subtitle="Dia, semana, mês e lista" onPress={() => router.push('/agenda')} />
         <Divider inset={64} />
-        <ListRow icon={Dumbbell} title="Treinos" subtitle="Rotinas, registros e evolução" onPress={() => router.push('/workouts')} />
+        <ListRow icon={Dumbbell} title="Performance" subtitle="Treinos, registros e evolução" onPress={() => router.push('/workouts')} />
         <Divider inset={64} />
         <ListRow icon={Wallet} title="Finanças" subtitle="Saldo, lançamentos e metas" onPress={() => router.push('/finance')} />
         <Divider inset={64} />
-        <ListRow icon={Sparkles} title="Assistente" subtitle="Texto e voz" onPress={() => router.push('/assistant')} />
+        <ListRow icon={Sparkles} title="Northline AI" subtitle="Texto e voz" onPress={() => router.push('/assistant')} />
+        <Divider inset={64} />
+        <ListRow icon={Newspaper} title="Briefing" subtitle="Resumo do dia e relatório da semana" onPress={() => router.push('/briefing')} />
+        <Divider inset={64} />
+        <ListRow icon={InboxIcon} title="Captura rápida" subtitle="Ideias e lembretes por texto ou voz" onPress={() => router.push('/inbox')} />
       </Group>
       <Group>
         <ListRow icon={User} title="Perfil" subtitle={user?.email ?? (mode === 'demo' ? 'Demonstração' : 'Modo local')} onPress={() => router.push('/settings/profile')} />

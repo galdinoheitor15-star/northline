@@ -4,7 +4,9 @@ import { habitsTodaySummary, isCompletedOn, isScheduledOn, logsByDate } from './
 import { classify, extractAmountCents, inferExpenseCategory, inferIncomeCategory } from './nlp/intent';
 import { normalize } from './nlp/normalize';
 import { cleanTitle, extractDateTime, Extractor, type ParseContext } from './nlp/parse';
+import { planWeek } from './planner';
 import type { AssistantReply, ConflictInfo, PendingRequest, Proposal } from './proposals';
+import { dailyBriefing, weekBounds, weeklyReport } from './reports';
 import { expandEvents } from './recurrence';
 import { bucketOf, isDone } from './tasks';
 import { endOfDayUtc, formatDuration, formatLongDate, relativeDayLabel, startOfDayUtc, toDateKey, toTimeOfDay, zonedToUtc } from './time';
@@ -208,6 +210,49 @@ export function interpretLocally(input: string, ctx: LocalContext): AssistantRep
       const info = extractDateTime(ex, ctx);
       const date = info.date && info.date <= today ? info.date : today;
       return reply('Confirma o registro do hábito?', [{ id: ctx.newId(), kind: 'log_habit', summary: `${habit.name} · ${relativeDayLabel(date, today)}`, warnings: [], habitId: habit.id, habitName: habit.name, date }]);
+    }
+    case 'plan_week': {
+      const { blocks, unplanned } = planWeek({ events: ctx.events, tasks: ctx.tasks, now: ctx.now, tz: ctx.tz });
+      if (!blocks.length) return reply(unplanned.length ? 'Não encontrei horários livres para as tarefas pendentes nesta semana.' : 'Não há tarefas pendentes sem horário para organizar. Sua semana já está em ordem.');
+      const warnings = unplanned.length ? [`${unplanned.length} tarefa(s) não couberam: ${unplanned.slice(0, 3).map((t) => t.title).join(', ')}.`] : [];
+      return reply(`Montei um plano com ${blocks.length} bloco${blocks.length > 1 ? 's' : ''} nos seus horários livres. Confira e confirme para adicionar à agenda:`, [
+        { id: ctx.newId(), kind: 'plan_week', summary: `${blocks.length} blocos de foco`, warnings, blocks },
+      ]);
+    }
+    case 'analyze_week': {
+      const { from, to } = weekBounds(today, 1);
+      const r = weeklyReport(ctx, from, to, today, ctx.tz);
+      const lines = [
+        `Semana até agora: ${r.tasksDone} tarefa(s) concluída(s) de ${r.tasksDue} com prazo, ${r.tasksOverdue} atrasada(s).`,
+        r.habitScheduled ? `Hábitos: ${Math.round(r.habitRate * 100)}% (${r.habitDone}/${r.habitScheduled})${r.bestHabit ? `, destaque para "${r.bestHabit}"` : ''}.` : 'Nenhum hábito programado.',
+        `Treinos: ${r.workouts}. Compromissos: ${r.events}. Gastos: ${formatBRL(r.expenseCents)}.`,
+        ...r.recommendations.map((x) => `• ${x}`),
+      ];
+      return reply(lines.join('\n'));
+    }
+    case 'briefing':
+      return reply(dailyBriefing(ctx, ctx.now, ctx.tz).lines.join('\n'));
+    case 'capture': {
+      const content = merged
+        .replace(/^\s*(ideia|nota|anota[cç][aã]o)\s*:\s*/i, '')
+        .replace(/\b(anota|guarda)\s+(a |essa |uma )?ideia( de| que)?\s*/i, '')
+        .trim();
+      if (!content) return reply('Qual é a ideia?', [], { text: merged, missing: 'target' });
+      return reply('Guardar na captura rápida?', [{ id: ctx.newId(), kind: 'capture', summary: content, warnings: [], content, captureKind: 'idea' }]);
+    }
+    case 'create_habit': {
+      const ex = new Extractor(merged);
+      const info = extractDateTime(ex, ctx);
+      const name = cleanTitle(
+        ex
+          .remainder()
+          .replace(/\b(cri\w*|adicion\w*|comec\w*)\b/gi, ' ')
+          .replace(/\b(um|uma|novo|nova)\s+(h[aá]bito|meta)\s*(de|para)?\s*/gi, ' ')
+          .replace(/\b(h[aá]bito|meta)\s+(de|para)\s*/gi, ' '),
+      );
+      if (!name) return reply('Qual hábito você quer criar?', [], { text: merged, missing: 'target' });
+      const weekdays = info.recurrence?.byWeekday?.length ? info.recurrence.byWeekday : [0, 1, 2, 3, 4, 5, 6];
+      return reply('Criar este hábito?', [{ id: ctx.newId(), kind: 'create_habit', summary: `${name}${info.time ? ` às ${info.time}` : ''}`, warnings: [], habit: { name, weekdays, time: info.time ?? null } }]);
     }
     case 'create_task':
     case 'create_event':

@@ -1,6 +1,11 @@
 import { normalize } from './normalize';
 
 export type Intent =
+  | 'plan_week'
+  | 'analyze_week'
+  | 'briefing'
+  | 'create_habit'
+  | 'capture'
   | 'query_day'
   | 'query_tasks'
   | 'query_spending'
@@ -27,6 +32,11 @@ export function hasMoney(norm: string): boolean {
 
 export function classify(text: string): Intent {
   const n = normalize(text).trim();
+  if (/\b(organiz|planej|plane)\w*\s+(a\s+|minha\s+)?(semana|agenda)\b|\bmonte? (um |o )?plano\b/.test(n)) return 'plan_week';
+  if (/\b(analis\w*|avali\w*)\b.*\b(produtividade|semana|desempenho)\b|\bcomo foi (a |minha )?semana\b|\brelatorio (da |semanal)/.test(n)) return 'analyze_week';
+  if (/\b(briefing|resumo do (meu )?dia|como (esta|vai ser) (o |meu )?dia|meu dia hoje)\b/.test(n)) return 'briefing';
+  if (/^(ideia|nota|anotacao)\s*:|\banota (a |essa |uma )?ideia\b|\bguarda (essa |a )?ideia\b/.test(n)) return 'capture';
+  if (/\b(cri\w*|adicion\w*|comec\w*|nova|novo)\b.*\b(habito|meta)\b/.test(n) && /\b(todo dia|todos os dias|diariamente|toda|todo|vezes por semana|por dia)\b/.test(n)) return 'create_habit';
   const question = /\?\s*$/.test(n) || /^(o que|quais?|quanto|quando|como|tenho algo|estou livre|mostra|me mostra|lista|resumo)\b/.test(n);
 
   if (/\b(quanto|quanta)\b.*\b(gastei|gasto|gastos|despesas?)\b|\bmeus gastos\b|\bgastos do mes\b/.test(n)) return 'query_spending';

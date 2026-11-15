@@ -5,7 +5,7 @@ import { AlertTriangle, CalendarClock, CheckCircle2, CircleSlash, Lightbulb, XCi
 import { categoryLabel, draftRange, findConflicts } from '@/domain/events';
 import { formatBRL, parseMoneyToCents } from '@/domain/finance';
 import type { Proposal } from '@/domain/proposals';
-import { capitalize, formatLongDate, toDateKey, toTimeOfDay } from '@/domain/time';
+import { capitalize, formatLongDate, relativeDayLabel, toDateKey, toTimeOfDay } from '@/domain/time';
 import type { ProposalStatus } from '@/state/assistant';
 import { useData } from '@/state/data';
 import { colors, radius, space } from '@/theme/tokens';
@@ -37,7 +37,7 @@ export function ProposalCard({ proposal: p, status, onChange, onConfirm, onDismi
     }
   }
 
-  const title = { create_event: 'Novo compromisso', update_event: 'Alterar compromisso', cancel_event: 'Cancelar compromisso', create_task: 'Nova tarefa', create_transaction: 'Novo lançamento', log_habit: 'Registrar hábito', log_workout: 'Registrar treino' }[p.kind];
+  const title = { create_event: 'Novo compromisso', update_event: 'Alterar compromisso', cancel_event: 'Cancelar compromisso', create_task: 'Nova tarefa', create_transaction: 'Novo lançamento', log_habit: 'Registrar hábito', log_workout: 'Registrar treino', plan_week: 'Plano da semana', create_habit: 'Novo hábito', capture: 'Captura rápida' }[p.kind];
 
   return (
     <View style={{ borderRadius: radius.md, borderWidth: 1, borderStyle: status.state === 'suggested' ? 'dashed' : 'solid', borderColor: status.state === 'done' ? colors.positive : status.state === 'failed' ? colors.negative : colors.borderStrong, backgroundColor: colors.surface2, padding: space.md, gap: space.sm }}>
@@ -122,7 +122,26 @@ export function ProposalCard({ proposal: p, status, onChange, onConfirm, onDismi
         </View>
       )}
 
-      {(p.kind === 'update_event' || p.kind === 'cancel_event' || p.kind === 'log_habit' || p.kind === 'log_workout') && <Text variant="small">{p.summary}</Text>}
+      {(p.kind === 'update_event' || p.kind === 'cancel_event' || p.kind === 'log_habit' || p.kind === 'log_workout' || p.kind === 'create_habit' || p.kind === 'capture') && <Text variant="small">{p.summary}</Text>}
+      {p.kind === 'plan_week' && (
+        <View style={{ gap: 6 }}>
+          {p.blocks.map((b) => (
+            <View key={b.taskId} style={{ flexDirection: 'row', gap: space.sm, alignItems: 'baseline' }}>
+              <Text variant="smallMedium" style={{ width: 92, fontVariant: ['tabular-nums'] }}>
+                {relativeDayLabel(b.date, today)} {b.startTime}
+              </Text>
+              <View style={{ flex: 1 }}>
+                <Text variant="small" numberOfLines={1}>
+                  {b.title}
+                </Text>
+                <Text variant="small" tone="faint" style={{ fontSize: 11 }}>
+                  {b.durationMinutes} min · {b.reason}
+                </Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
 
       {(status.state === 'suggested' ? [...p.warnings.filter((w) => !w.startsWith('Conflito')), ...(conflicts.length ? [`Conflito com: ${conflicts.join(', ')}.`] : [])] : []).map((w) => (
         <Row key={w} gap={6} style={{ alignItems: 'flex-start' }}>

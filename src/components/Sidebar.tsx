@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, View } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bell, CalendarDays, Dumbbell, Home, ListTodo, Plus, Repeat, Settings, Sparkles, Wallet, type LucideIcon } from 'lucide-react-native';
+import { Bell, CalendarDays, Dumbbell, Home, Inbox as InboxIcon, ListTodo, Newspaper, Plus, Repeat, Settings, Sparkles, Wallet, type LucideIcon } from 'lucide-react-native';
 import { useData } from '@/state/data';
 import { useSession } from '@/state/session';
 import { colors, radius, space } from '@/theme/tokens';
@@ -25,6 +25,8 @@ const MAIN: NavItem[] = [
   { icon: Wallet, label: 'Finanças', href: '/finance', match: ['/finance'] },
   { icon: Dumbbell, label: 'Performance', href: '/workouts', match: ['/workouts'] },
   { icon: Sparkles, label: 'Northline AI', href: '/assistant', match: ['/assistant'] },
+  { icon: Newspaper, label: 'Briefing', href: '/briefing', match: ['/briefing'] },
+  { icon: InboxIcon, label: 'Captura rápida', href: '/inbox', match: ['/inbox'] },
 ];
 
 const FOOT: NavItem[] = [

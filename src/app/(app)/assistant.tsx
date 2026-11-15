@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowUp, Info, Mic, Square, Trash2, X } from 'lucide-react-native';
+import { ArrowUp, CheckCircle2, Info, Mic, Square, Trash2, Undo2, X } from 'lucide-react-native';
 import { SUGGESTIONS } from '@/components/AssistantCard';
 import { ModeBanner } from '@/components/ModeBanner';
 import { ProposalCard } from '@/components/ProposalCard';
@@ -18,7 +18,7 @@ import { colors, font, layout, radius, space } from '@/theme/tokens';
 export default function Assistant() {
   const params = useLocalSearchParams<{ q?: string; voice?: string }>();
   const insets = useSafeAreaInsets();
-  const { messages, busy, pending, load, send, confirm: confirmProposal, dismiss, updateProposal, clear } = useAssistant();
+  const { messages, busy, pending, load, send, confirm: confirmProposal, dismiss, updateProposal, clear, undo } = useAssistant();
   const [text, setText] = useState('');
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const handled = useRef(false);
@@ -108,6 +108,28 @@ export default function Assistant() {
                 </Text>
               )}
               <Text>{m.content}</Text>
+              {m.actions?.map((a) => {
+                const undone = m.undone?.includes(a.id);
+                return (
+                  <View key={a.id || a.summary} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: undone ? colors.border : colors.positive, backgroundColor: colors.surface2 }}>
+                    {undone ? <Undo2 size={15} color={colors.textMuted} /> : <CheckCircle2 size={15} color={colors.positive} />}
+                    <Text variant="small" tone={undone ? 'muted' : 'default'} style={{ flex: 1, textDecorationLine: undone ? 'line-through' : 'none' }}>
+                      {a.summary}
+                    </Text>
+                    {a.undoable && !undone ? (
+                      <Pressable accessibilityRole="button" accessibilityLabel={`Desfazer: ${a.summary}`} hitSlop={8} onPress={() => void undo(m.id, a.id)}>
+                        <Text variant="smallMedium" tone="accent">
+                          Desfazer
+                        </Text>
+                      </Pressable>
+                    ) : (
+                      <Text variant="small" tone="faint">
+                        {undone ? 'Desfeito' : 'Feito'}
+                      </Text>
+                    )}
+                  </View>
+                );
+              })}
               {m.proposals?.map((p) => (
                 <ProposalCard
                   key={p.id}

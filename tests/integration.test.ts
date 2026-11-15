@@ -139,3 +139,23 @@ describe('regressões', () => {
     expect(second.proposals[0]).toMatchObject({ kind: 'create_event', draft: { title: 'Consulta no dentista', startTime: '15:30', date: '2026-10-30' } });
   });
 });
+
+describe('Fase 4: comandos novos do assistente local', () => {
+  it('"Organize minha semana" gera um plano para confirmar', () => {
+    const t: Task = { id: 'tw', title: 'Estudar para a prova', description: null, dueDate: '2026-10-30', dueTime: null, priority: 'high', category: 'study', tags: [], listId: null, recurrence: null, reminderMinutes: null, completedAt: null, eventId: null, subtasks: [], status: 'pending', createdAt: iso, updatedAt: iso };
+    const r = interpretLocally('Organize minha semana', ctx({ tasks: [t] }));
+    expect(r.proposals[0]).toMatchObject({ kind: 'plan_week', blocks: [{ taskId: 'tw', date: '2026-10-29' }] });
+  });
+
+  it('"Crie uma meta de estudar programação todos os dias" vira hábito diário', () => {
+    const r = interpretLocally('Crie uma meta de estudar programação todos os dias', ctx());
+    expect(r.proposals[0]).toMatchObject({ kind: 'create_habit', habit: { name: 'Estudar programação', weekdays: [0, 1, 2, 3, 4, 5, 6] } });
+  });
+
+  it('análise da semana, briefing e captura de ideia', () => {
+    expect(interpretLocally('Analise minha produtividade nesta semana', ctx()).reply).toMatch(/Semana até agora/);
+    expect(interpretLocally('Resumo do meu dia', ctx()).reply).toMatch(/agenda está livre/);
+    expect(interpretLocally('ideia: app de receitas da vó', ctx()).proposals[0]).toMatchObject({ kind: 'capture', content: 'app de receitas da vó' });
+    expect(interpretLocally('Quais hábitos ainda não completei?', ctx()).reply).toMatch(/hábito/i);
+  });
+});
