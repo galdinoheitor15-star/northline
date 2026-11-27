@@ -27,9 +27,10 @@ export default function AppLayout() {
     if (mode === 'supabase') void useIntegrations.getState().refresh().catch(() => {});
   }, [mode]);
 
-  // senha do app: carrega por usuário; pede para criar logo após o login (exceto na demonstração)
+  // senha do app: só existe para quem tem conta criada (modo supabase); pede para criar logo após o login.
+  // no modo local (sem conta) e na demonstração não há senha.
   useEffect(() => {
-    if (userId && mode) void useAppLock.getState().load(userId, mode !== 'demo');
+    if (userId && mode === 'supabase') void useAppLock.getState().load(userId, true);
     else useAppLock.getState().reset();
   }, [userId, mode]);
 

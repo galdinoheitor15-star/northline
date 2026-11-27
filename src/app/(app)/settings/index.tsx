@@ -20,8 +20,12 @@ export default function Settings() {
         <Divider inset={64} />
         <ListRow icon={Globe} title="Região" subtitle={`${profile.timezone} · pt-BR · BRL`} onPress={() => router.push('/settings/profile')} />
         <Divider inset={64} />
-        <ListRow icon={Lock} title="Senha do app" subtitle="Bloqueio com senha e biometria" onPress={() => router.push('/settings/security')} />
-        <Divider inset={64} />
+        {mode === 'supabase' && (
+          <>
+            <ListRow icon={Lock} title="Senha do app" subtitle="Bloqueio com senha e biometria" onPress={() => router.push('/settings/security')} />
+            <Divider inset={64} />
+          </>
+        )}
         <ListRow icon={Bell} title="Notificações" onPress={() => router.push('/settings/notifications')} />
         <Divider inset={64} />
         <ListRow icon={Link2} title="Conexões externas" subtitle="Google Agenda" onPress={() => router.push('/settings/connections')} />
