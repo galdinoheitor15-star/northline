@@ -1,10 +1,15 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Platform, Pressable, Switch, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { interpolateColor, useAnimatedProps, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
+import { appear, springSettle, timing } from '@/theme/motion';
 import { colors, radius, space } from '@/theme/tokens';
 import { Text } from './Text';
 import { Button } from './Button';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /** Na web, um contêiner clicável com botões dentro não pode ser <button>; no nativo continua "button". */
 export const containerRole = Platform.OS === 'web' ? undefined : ('button' as const);
@@ -13,10 +18,36 @@ export function Card({ children, style, onPress, padded = true, accessibilityLab
   const base: ViewStyle = { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: padded ? space.lg : 0 };
   if (!onPress) return <View style={[base, style]}>{children}</View>;
   return (
-    <Pressable accessibilityRole={containerRole} accessibilityLabel={accessibilityLabel} onPress={onPress} style={({ pressed }) => [base, { backgroundColor: pressed ? colors.surface2 : colors.surface }, style]}>
+    <PressCard base={base} style={style} onPress={onPress} accessibilityLabel={accessibilityLabel}>
       {children}
-    </Pressable>
+    </PressCard>
   );
+}
+
+/** Card tocável: encolhe 2% e clareia ao encostar o dedo; volta com mola ao soltar. */
+function PressCard({ children, base, style, onPress, accessibilityLabel }: { children: ReactNode; base: ViewStyle; style?: StyleProp<ViewStyle>; onPress: () => void; accessibilityLabel?: string }) {
+  const p = useSharedValue(0);
+  const anim = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 - 0.02 * p.value }],
+    backgroundColor: interpolateColor(p.value, [0, 1], [colors.surface, colors.surface2]),
+  }));
+  return (
+    <AnimatedPressable
+      accessibilityRole={containerRole}
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      onPressIn={() => p.set(withTiming(1, timing.press))}
+      onPressOut={() => p.set(withSpring(0, springSettle))}
+      style={[base, style, anim]}
+    >
+      {children}
+    </AnimatedPressable>
+  );
+}
+
+/** Entrada suave e escalonada de um bloco ao montar a tela. */
+export function Appear({ index = 0, children }: { index?: number; children: ReactNode }) {
+  return <Animated.View entering={appear(index)}>{children}</Animated.View>;
 }
 
 export function SectionHeader({ title, action, onAction, icon: Icon }: { title: string; action?: string; onAction?: () => void; icon?: LucideIcon }) {
@@ -64,9 +95,15 @@ export function Badge({ label, tone = 'default' }: { label: string; tone?: 'defa
 export function ProgressBar({ value, tone = 'accent', height = 6 }: { value: number; tone?: 'accent' | 'positive' | 'negative'; height?: number }) {
   const pct = Math.max(0, Math.min(1, value));
   const color = tone === 'positive' ? colors.positive : tone === 'negative' ? colors.negative : colors.accent;
+  // preenchimento absoluto e sem filhos: animar a largura não reorganiza mais nada na tela
+  const fill = useSharedValue(0);
+  useEffect(() => {
+    fill.set(withTiming(pct, timing.progress));
+  }, [pct, fill]);
+  const fillStyle = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }));
   return (
     <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }} style={{ height, borderRadius: height, backgroundColor: colors.surface3, overflow: 'hidden' }}>
-      <View style={{ width: `${pct * 100}%`, height, borderRadius: height, backgroundColor: color }} />
+      <Animated.View style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: height, backgroundColor: color }, fillStyle]} />
     </View>
   );
 }
@@ -75,11 +112,16 @@ export function ProgressRing({ value, size = 56, stroke = 5, children }: { value
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const pct = Math.max(0, Math.min(1, value));
+  const fill = useSharedValue(0);
+  useEffect(() => {
+    fill.set(withTiming(pct, timing.progress));
+  }, [pct, fill]);
+  const arcProps = useAnimatedProps(() => ({ strokeDashoffset: c * (1 - fill.value) }));
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.surface3} strokeWidth={stroke} fill="none" />
-        <Circle
+        <AnimatedCircle
           cx={size / 2}
           cy={size / 2}
           r={r}
@@ -87,7 +129,7 @@ export function ProgressRing({ value, size = 56, stroke = 5, children }: { value
           strokeWidth={stroke}
           fill="none"
           strokeDasharray={`${c} ${c}`}
-          strokeDashoffset={c * (1 - pct)}
+          animatedProps={arcProps}
           strokeLinecap="round"
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />

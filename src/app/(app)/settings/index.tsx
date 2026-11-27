@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Bell, Database, Globe, Link2, LogOut, User } from 'lucide-react-native';
+import { Bell, Database, Globe, Link2, Lock, LogOut, User } from 'lucide-react-native';
 import { Divider, Group, ListRow } from '@/components/ui/primitives';
 import { confirm } from '@/components/ui/Overlay';
 import { Header, Screen } from '@/components/ui/Screen';
@@ -19,6 +19,8 @@ export default function Settings() {
         <ListRow icon={User} title="Perfil" subtitle={profile.displayName || user?.email || 'Sem nome'} onPress={() => router.push('/settings/profile')} />
         <Divider inset={64} />
         <ListRow icon={Globe} title="Região" subtitle={`${profile.timezone} · pt-BR · BRL`} onPress={() => router.push('/settings/profile')} />
+        <Divider inset={64} />
+        <ListRow icon={Lock} title="Senha do app" subtitle="Bloqueio com senha e biometria" onPress={() => router.push('/settings/security')} />
         <Divider inset={64} />
         <ListRow icon={Bell} title="Notificações" onPress={() => router.push('/settings/notifications')} />
         <Divider inset={64} />

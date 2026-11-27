@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, Modal, Pressable, View } from 'react-native';
+import Reanimated, { LinearTransition } from 'react-native-reanimated';
+import { toastIn, toastOut } from '@/theme/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { colors, layout, radius, space } from '@/theme/tokens';
@@ -118,21 +120,22 @@ export const toast = {
 export function ToastHost() {
   const { toasts, drop } = useToastStore();
   const insets = useSafeAreaInsets();
-  if (!toasts.length) return null;
+  // o contêiner fica sempre montado para o último aviso poder sair com animação
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + space.sm, left: 0, right: 0, alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg }}>
       {toasts.map((t) => (
-        <Pressable
-          key={t.id}
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          onPress={() => drop(t.id)}
-          style={{ maxWidth: 480, width: '100%', backgroundColor: colors.surface3, borderRadius: radius.md, borderWidth: 1, borderColor: t.tone === 'negative' ? colors.negative : t.tone === 'positive' ? colors.positive : colors.borderStrong, paddingVertical: space.md, paddingHorizontal: space.lg }}
-        >
-          <Text variant="smallMedium" tone={t.tone === 'negative' ? 'negative' : 'default'}>
-            {t.message}
-          </Text>
-        </Pressable>
+        <Reanimated.View key={t.id} entering={toastIn} exiting={toastOut} layout={LinearTransition.duration(200)} style={{ maxWidth: 480, width: '100%' }}>
+          <Pressable
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+            onPress={() => drop(t.id)}
+            style={{ backgroundColor: colors.surface3, borderRadius: radius.md, borderWidth: 1, borderColor: t.tone === 'negative' ? colors.negative : t.tone === 'positive' ? colors.positive : colors.borderStrong, paddingVertical: space.md, paddingHorizontal: space.lg }}
+          >
+            <Text variant="smallMedium" tone={t.tone === 'negative' ? 'negative' : 'default'}>
+              {t.message}
+            </Text>
+          </Pressable>
+        </Reanimated.View>
       ))}
     </View>
   );

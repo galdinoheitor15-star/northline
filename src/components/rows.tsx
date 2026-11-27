@@ -1,5 +1,8 @@
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { router } from 'expo-router';
+import { fadeIn, springPop, springSettle, timing } from '@/theme/motion';
 import { Bell, Check, Link2, MapPin, Repeat, RefreshCw } from 'lucide-react-native';
 import { categoryLabel, occurrenceDurationMinutes, occurrenceStatus } from '@/domain/events';
 import { isOverdue } from '@/domain/tasks';
@@ -65,16 +68,29 @@ export function EventRow({ o, now, tz, showDay, today }: { o: EventOccurrence; n
 }
 
 export function Checkbox({ checked, onPress, label }: { checked: boolean; onPress: () => void; label: string }) {
+  const scale = useSharedValue(1);
+  const anim = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
       accessibilityLabel={label}
       hitSlop={10}
-      onPress={onPress}
-      style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: checked ? colors.positive : colors.borderStrong, backgroundColor: checked ? colors.positive : 'transparent', alignItems: 'center', justifyContent: 'center' }}
+      onPressIn={() => scale.set(withTiming(0.86, timing.press))}
+      onPressOut={() => scale.set(withSpring(1, checked ? springSettle : springPop))}
+      onPress={() => {
+        // marcar dá um toque leve no aparelho; desmarcar fica silencioso
+        if (!checked && Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        onPress();
+      }}
     >
-      {checked && <Check size={14} color={colors.onPrimary} strokeWidth={3} />}
+      <Animated.View style={[{ width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, borderColor: checked ? colors.positive : colors.borderStrong, backgroundColor: checked ? colors.positive : 'transparent', alignItems: 'center', justifyContent: 'center' }, anim]}>
+        {checked && (
+          <Animated.View entering={fadeIn}>
+            <Check size={14} color={colors.onPrimary} strokeWidth={3} />
+          </Animated.View>
+        )}
+      </Animated.View>
     </Pressable>
   );
 }

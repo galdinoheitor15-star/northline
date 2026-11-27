@@ -7,7 +7,7 @@ import { LogoMark } from '@/components/brand/Logo';
 import { HabitIcon } from '@/components/HabitIcon';
 import { EventRow, occurrenceHref, TaskRow } from '@/components/rows';
 import { IconButton } from '@/components/ui/Button';
-import { Badge, Card, EmptyState, ProgressBar, ProgressRing, Row, SectionHeader, Stat } from '@/components/ui/primitives';
+import { Appear, Badge, Card, EmptyState, ProgressBar, ProgressRing, Row, SectionHeader, Stat } from '@/components/ui/primitives';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { categoryLabel } from '@/domain/events';
@@ -337,24 +337,20 @@ export default function Dashboard() {
     return (
       <Screen header={header}>
         <Columns
-          left={
-            <>
-              {nextCard}
-              {briefingCard}
-              <AssistantCard />
-              {agendaCard}
-              {prioritiesCard}
-            </>
-          }
-          right={
-            <>
-              {progressCard}
-              {habitsCard}
-              {weekCard}
-              {financeCard}
-              {workoutCard}
-            </>
-          }
+          left={[nextCard, briefingCard, <AssistantCard key="assistant" />, agendaCard, prioritiesCard].map((card, i) =>
+            card ? (
+              <Appear key={i} index={i}>
+                {card}
+              </Appear>
+            ) : null,
+          )}
+          right={[progressCard, habitsCard, weekCard, financeCard, workoutCard].map((card, i) =>
+            card ? (
+              <Appear key={i} index={i + 1}>
+                {card}
+              </Appear>
+            ) : null,
+          )}
         />
         {demoNote}
       </Screen>
@@ -363,16 +359,13 @@ export default function Dashboard() {
 
   return (
     <Screen tabBarSpace header={header}>
-      {nextCard}
-      {briefingCard}
-      <AssistantCard />
-      {progressCard}
-      {prioritiesCard}
-      {habitsCard}
-      {agendaCard}
-      {weekCard}
-      {financeCard}
-      {workoutCard}
+      {[nextCard, briefingCard, <AssistantCard key="assistant" />, progressCard, prioritiesCard, habitsCard, agendaCard, weekCard, financeCard, workoutCard].map((card, i) =>
+        card ? (
+          <Appear key={i} index={i}>
+            {card}
+          </Appear>
+        ) : null,
+      )}
       {demoNote}
     </Screen>
   );

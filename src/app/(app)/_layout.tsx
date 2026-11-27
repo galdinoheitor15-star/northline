@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, AppState, View } from 'react-native';
+import { LockScreen } from '@/components/LockScreen';
+import { toast } from '@/components/ui/Overlay';
+import { RELOCK_AFTER_MS, useAppLock } from '@/services/appLock';
 import { QuickAddSheet } from '@/components/QuickAdd';
 import { Sidebar } from '@/components/Sidebar';
 import { Button } from '@/components/ui/Button';
@@ -17,9 +20,46 @@ export default function AppLayout() {
   const mode = useSession((s) => s.mode);
   const isDesktop = useIsDesktop();
 
+  const userId = useSession((s) => s.user?.id);
+  const lock = useAppLock();
+
   useEffect(() => {
     if (mode === 'supabase') void useIntegrations.getState().refresh().catch(() => {});
   }, [mode]);
+
+  // senha do app: carrega por usuário; pede para criar logo após o login (exceto na demonstração)
+  useEffect(() => {
+    if (userId && mode) void useAppLock.getState().load(userId, mode !== 'demo');
+    else useAppLock.getState().reset();
+  }, [userId, mode]);
+
+  // bloqueia de novo quando o app volta depois de 30 s em segundo plano
+  useEffect(() => {
+    let leftAt = 0;
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'background' || s === 'inactive') leftAt = leftAt || Date.now();
+      else if (s === 'active') {
+        if (leftAt && Date.now() - leftAt > RELOCK_AFTER_MS) useAppLock.getState().lock();
+        leftAt = 0;
+      }
+    });
+    return () => sub.remove();
+  }, []);
+
+  if (status === 'ready' && lock.promptSetup) {
+    return <LockScreen mode="setup" onDone={() => toast.success('Senha do app criada.')} onSkip={() => lock.dismissSetup()} />;
+  }
+  if (status === 'ready' && lock.locked) {
+    return (
+      <LockScreen
+        mode="unlock"
+        onForgot={async () => {
+          await useAppLock.getState().disable();
+          await useSession.getState().signOut();
+        }}
+      />
+    );
+  }
 
   if (status === 'error') {
     return (
