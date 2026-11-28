@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { Copy, Dumbbell, History, Plus, TrendingUp } from 'lucide-react-native';
+import { Copy, Droplets, Dumbbell, History, Plus, TrendingUp } from 'lucide-react-native';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card, Chip, ChipRow, EmptyState, Row, SectionHeader, Segmented, Stat } from '@/components/ui/primitives';
 import { Header, Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { formatShortDate, relativeDayLabel, toDateKey, WEEKDAYS_SHORT } from '@/domain/time';
 import { exerciseProgress, lastSession, nextScheduledWorkout, sessionVolumeKg } from '@/domain/workouts';
+import { formatLiters, formatSleep, logFor } from '@/domain/wellness';
 import { useNow } from '@/hooks/useNow';
 import { useData } from '@/state/data';
 import { colors, radius, space } from '@/theme/tokens';
@@ -26,6 +27,8 @@ export default function Workouts() {
   const ex = exercise ?? exerciseNames[0] ?? null;
   const progress = ex ? exerciseProgress(sessions, ex) : [];
   const maxW = Math.max(1, ...progress.map((p) => p.maxWeightKg));
+  const wellnessToday = useData((s) => logFor(s.wellness, today));
+  const waterGoal = useData((s) => s.profile.waterGoalMl);
   const thisWeek = history.filter((s) => toDateKey(new Date(s.startedAt), tz) >= toDateKey(new Date(now.getTime() - 6 * 86_400_000), tz)).length;
 
   return (
@@ -49,6 +52,14 @@ export default function Workouts() {
         <Row style={{ marginTop: space.md }}>
           <Button label="Registrar treino" icon={Dumbbell} style={{ flex: 1 }} onPress={() => router.push(next ? `/workouts/session?routineId=${next.routine.id}` : '/workouts/session')} />
           {last && <Button label="Repetir último" icon={Copy} variant="secondary" style={{ flex: 1 }} onPress={() => router.push(`/workouts/session?copy=${last.id}`)} />}
+        </Row>
+      </Card>
+
+      <Card onPress={() => router.push('/wellness')} accessibilityLabel="Bem-estar: água e sono">
+        <SectionHeader title="Bem-estar" icon={Droplets} action="Registrar" onAction={() => router.push('/wellness')} />
+        <Row>
+          <Stat label="Água hoje" value={formatLiters(wellnessToday?.waterMl ?? 0)} hint={`meta ${formatLiters(waterGoal)}`} />
+          <Stat label="Sono" value={formatSleep(wellnessToday?.sleepMinutes ?? null)} hint={wellnessToday?.sleepMinutes != null ? 'última noite' : 'não registrado'} />
         </Row>
       </Card>
 

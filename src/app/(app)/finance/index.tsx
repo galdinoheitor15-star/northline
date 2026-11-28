@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronLeft, ChevronRight, Landmark, Plus, Target, Wallet } from 'lucide-react-native';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronLeft, ChevronRight, Landmark, PiggyBank, Plus, Target, Wallet } from 'lucide-react-native';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card, Chip, EmptyState, ProgressBar, Row, SectionHeader, Stat } from '@/components/ui/primitives';
 import { Header, Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { accountBalance, expensesByCategory, formatBRL, goalProgress, monthRange, percentChange, periodTotals, previousMonthRange, totalBalance } from '@/domain/finance';
+import { accountBalance, budgetStatus, expensesByCategory, formatBRL, goalProgress, monthRange, percentChange, periodTotals, previousMonthRange, totalBalance } from '@/domain/finance';
 import { addMonthsKey, MONTHS_LONG, parseKey, relativeDayLabel, startOfMonthKey } from '@/domain/time';
 import type { TransactionType } from '@/domain/types';
 import { useNow } from '@/hooks/useNow';
@@ -25,6 +25,7 @@ export default function Finance() {
   const prevTotals = periodTotals(d.transactions, prev.from, prev.to);
   const expChange = percentChange(totals.expense, prevTotals.expense);
   const byCat = expensesByCategory(d.transactions, from, to);
+  const budgetsNow = budgetStatus(d.budgets, d.transactions, from, to);
   const balance = totalBalance(d.accounts, d.transactions, today);
   const { y, m } = parseKey(month);
   const accountName = (id: string | null) => d.accounts.find((a) => a.id === id)?.name ?? 'Sem conta';
@@ -82,6 +83,29 @@ export default function Finance() {
                 hint={`Anterior: ${formatBRL(prevTotals.expense)}`}
               />
             </Row>
+          </Card>
+
+          <Card onPress={() => router.push('/finance/budgets')} accessibilityLabel="Orçamentos">
+            <SectionHeader title="Orçamentos" icon={PiggyBank} action={budgetsNow.length ? 'Ver todos' : 'Criar'} onAction={() => router.push('/finance/budgets')} />
+            {budgetsNow.length === 0 ? (
+              <Text variant="small" tone="muted">
+                Defina um limite mensal por categoria e acompanhe aqui.
+              </Text>
+            ) : (
+              <View style={{ gap: space.md }}>
+                {budgetsNow.slice(0, 3).map((s) => (
+                  <View key={s.budget.id} style={{ gap: 6 }}>
+                    <Row style={{ justifyContent: 'space-between' }}>
+                      <Text variant="small">{s.budget.category}</Text>
+                      <Text variant="small" tone={s.state === 'over' ? 'negative' : 'muted'} style={{ fontVariant: ['tabular-nums'] }}>
+                        {formatBRL(s.spentCents)} / {formatBRL(s.budget.monthlyLimitCents)}
+                      </Text>
+                    </Row>
+                    <ProgressBar value={Math.min(1, s.ratio)} tone={s.state === 'over' ? 'negative' : s.state === 'ok' ? 'positive' : 'accent'} />
+                  </View>
+                ))}
+              </View>
+            )}
           </Card>
 
           {byCat.length > 0 && (

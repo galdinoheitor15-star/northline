@@ -1,6 +1,6 @@
 import { expandDates } from './recurrence';
 import { addMonthsKey, endOfMonthKey, startOfMonthKey } from './time';
-import type { DateKey, FinanceAccount, RecurringTransaction, SavingsGoal, Transaction } from './types';
+import type { Budget, DateKey, FinanceAccount, RecurringTransaction, SavingsGoal, Transaction } from './types';
 
 export const EXPENSE_CATEGORIES = ['Alimentação', 'Moradia', 'Transporte', 'Saúde', 'Educação', 'Lazer', 'Compras', 'Assinaturas', 'Contas', 'Outros'];
 export const INCOME_CATEGORIES = ['Salário', 'Freelance', 'Investimentos', 'Presente', 'Reembolso', 'Outros'];
@@ -102,6 +102,28 @@ export function expensesByCategory(txs: Transaction[], from: DateKey, to: DateKe
     total += t.amountCents;
   }
   return [...map.entries()].map(([category, cents]) => ({ category, cents, share: total ? cents / total : 0 })).sort((a, b) => b.cents - a.cents);
+}
+
+export interface BudgetStatus {
+  budget: Budget;
+  spentCents: number;
+  remainingCents: number;
+  /** gasto / limite (pode passar de 1) */
+  ratio: number;
+  state: 'ok' | 'warning' | 'over';
+}
+
+/** Situação de cada orçamento no período: avisa a partir de 80% e marca estouro acima de 100%. */
+export function budgetStatus(budgets: Budget[], txs: Transaction[], from: DateKey, to: DateKey): BudgetStatus[] {
+  const spent = new Map(expensesByCategory(txs, from, to).map((c) => [c.category, c.cents]));
+  return budgets
+    .map((budget) => {
+      const spentCents = spent.get(budget.category) ?? 0;
+      const ratio = budget.monthlyLimitCents > 0 ? spentCents / budget.monthlyLimitCents : 0;
+      const state: BudgetStatus['state'] = ratio > 1 ? 'over' : ratio >= 0.8 ? 'warning' : 'ok';
+      return { budget, spentCents, remainingCents: budget.monthlyLimitCents - spentCents, ratio, state };
+    })
+    .sort((a, b) => b.ratio - a.ratio);
 }
 
 /** Variação percentual entre períodos (null quando o período anterior é zero). */

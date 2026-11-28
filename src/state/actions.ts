@@ -5,7 +5,8 @@ import { applyCheck } from '@/domain/habits';
 import type { Proposal } from '@/domain/proposals';
 import { completeTask, setTaskStatus, uncompleteTask } from '@/domain/tasks';
 import { toDateKey, toTimeOfDay } from '@/domain/time';
-import type { CalendarEvent, Habit, Task, TaskStatus, Transaction } from '@/domain/types';
+import type { CalendarEvent, Habit, Task, TaskStatus, Transaction, WellnessLog } from '@/domain/types';
+import { addWaterMl, logFor, normalizeSleep } from '@/domain/wellness';
 import { newId, nowIso } from '@/lib/id';
 import { useData } from './data';
 import { useIntegrations } from './integrations';
@@ -151,6 +152,27 @@ export async function convertTaskToEvent(task: Task, durationMinutes = 60): Prom
 export async function checkHabit(h: Habit, date: string): Promise<void> {
   const data = useData.getState();
   await data.save('habitLogs', applyCheck(data.habitLogs, h, date, nowIso(), newId));
+}
+
+/** um registro de bem-estar por dia: reaproveita o do dia (o banco tem unique user_id+date) */
+function wellnessDay(date: string): WellnessLog {
+  const existing = logFor(useData.getState().wellness, date);
+  if (existing) return existing;
+  const ts = nowIso();
+  return { id: newId(), date, waterMl: 0, sleepMinutes: null, sleepQuality: null, createdAt: ts, updatedAt: ts };
+}
+
+export async function addWater(date: string, deltaMl: number): Promise<boolean> {
+  const log = wellnessDay(date);
+  const waterMl = addWaterMl(log.waterMl, deltaMl);
+  if (waterMl === log.waterMl) return true;
+  return useData.getState().save('wellness', { ...log, waterMl, updatedAt: nowIso() });
+}
+
+export async function setSleep(date: string, minutes: number | null, quality: number | null): Promise<boolean> {
+  const log = wellnessDay(date);
+  const q = quality == null ? null : Math.max(1, Math.min(5, Math.round(quality)));
+  return useData.getState().save('wellness', { ...log, sleepMinutes: normalizeSleep(minutes), sleepQuality: q, updatedAt: nowIso() });
 }
 
 export async function uncheckHabit(h: Habit, date: string): Promise<void> {

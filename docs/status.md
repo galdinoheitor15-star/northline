@@ -89,3 +89,13 @@ Verificação feita em 29/10/2026: `npm run check` (tsc + ESLint + 79 testes Vit
 - ✅ Assistente local entende "organize minha semana", "analise minha produtividade", "resumo do meu dia", "crie uma meta de X todos os dias" e "ideia: ...".
 - ✅ Função `assistant` (servidor): a IA EXECUTA criar tarefa, compromisso (se houver conflito vira prévia), receita/despesa, hábito, registro de hábito, conclusão de tarefa e captura, cada uma registrada em `ai_actions`; alterar/cancelar segue com confirmação. O app mostra "Feito" com **Desfazer**. `deno check` passando.
 - 🔒 Falta: publicar a função (`npx.cmd supabase@latest functions deploy assistant --use-api --yes`), aplicar a migração 0006 e configurar `ANTHROPIC_API_KEY`. Até lá, tudo acima funciona com o interpretador local.
+
+## Evolução — Fase 5: ecossistema (27/11/2026, em andamento)
+
+- ✅ Senha do app (PIN de 6 dígitos, biometria opcional) só para quem tem conta; pedida ao abrir e ao voltar depois de 30 s. Só o hash fica no aparelho.
+- ✅ Animações: cards tocáveis, barras e anéis de progresso, avisos, checkbox e entrada do painel. Respeitam "reduzir movimento".
+- ✅ Bem-estar (`/wellness`, `src/domain/wellness.ts`): água (+250/+500 ml, meta diária) e sono da última noite (duração em passos de 15 min, qualidade, meta), com resumo dos últimos 7 dias. Atalho em Performance. Registros manuais.
+- ✅ Orçamentos por categoria (`/finance/budgets`, `budgetStatus`): limite mensal, aviso a partir de 80% e marcação de estouro; resumo na tela de Finanças.
+- ✅ Cadastro: confirmação por e-mail desligada no Supabase (o envio padrão só entrega para a equipe do projeto); o app avisa quando o e-mail já tem conta.
+- 🔒 Falta: SMTP próprio no Supabase para "Esqueci a senha" chegar aos clientes.
+- ⏳ Próximo: metas pessoais com check-ins, gamificação (XP e conquistas), categorias personalizadas e gráficos de finanças.
