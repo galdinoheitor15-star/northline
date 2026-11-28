@@ -98,4 +98,5 @@ Verificação feita em 29/10/2026: `npm run check` (tsc + ESLint + 79 testes Vit
 - ✅ Orçamentos por categoria (`/finance/budgets`, `budgetStatus`): limite mensal, aviso a partir de 80% e marcação de estouro; resumo na tela de Finanças.
 - ✅ Cadastro: confirmação por e-mail desligada no Supabase (o envio padrão só entrega para a equipe do projeto); o app avisa quando o e-mail já tem conta.
 - 🔒 Falta: SMTP próprio no Supabase para "Esqueci a senha" chegar aos clientes.
-- ⏳ Próximo: metas pessoais com check-ins, gamificação (XP e conquistas), categorias personalizadas e gráficos de finanças.
+- ✅ Metas pessoais e conquistas (`/goals`, `src/domain/gamification.ts`): metas com alvo, unidade, prazo e registros de progresso; XP derivado das ações (tarefa 10, hábito 5, treino 20, meta de água ou sono 5, progresso 5, meta concluída 50), níveis, sequência de dias e 13 conquistas gravadas uma vez em `achievements`, com aviso.
+- ⏳ Próximo: categorias personalizadas e gráficos de finanças.

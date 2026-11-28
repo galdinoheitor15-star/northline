@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Bell, CalendarDays, Database, Dumbbell, Inbox as InboxIcon, Link2, Newspaper, Settings, Sparkles, User, Wallet } from 'lucide-react-native';
+import { Bell, CalendarDays, Database, Dumbbell, Inbox as InboxIcon, Link2, Newspaper, Settings, Sparkles, Trophy, User, Wallet } from 'lucide-react-native';
 import { Divider, Group, ListRow } from '@/components/ui/primitives';
 import { Header, Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -13,7 +13,9 @@ export default function More() {
       <Group>
         <ListRow icon={CalendarDays} title="Agenda" subtitle="Dia, semana, mês e lista" onPress={() => router.push('/agenda')} />
         <Divider inset={64} />
-        <ListRow icon={Dumbbell} title="Performance" subtitle="Treinos, registros e evolução" onPress={() => router.push('/workouts')} />
+        <ListRow icon={Dumbbell} title="Performance" subtitle="Treinos, água e sono" onPress={() => router.push('/workouts')} />
+        <Divider inset={64} />
+        <ListRow icon={Trophy} title="Metas e conquistas" subtitle="Metas pessoais, XP e nível" onPress={() => router.push('/goals')} />
         <Divider inset={64} />
         <ListRow icon={Wallet} title="Finanças" subtitle="Saldo, lançamentos e metas" onPress={() => router.push('/finance')} />
         <Divider inset={64} />

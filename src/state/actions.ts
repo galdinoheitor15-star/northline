@@ -5,7 +5,7 @@ import { applyCheck } from '@/domain/habits';
 import type { Proposal } from '@/domain/proposals';
 import { completeTask, setTaskStatus, uncompleteTask } from '@/domain/tasks';
 import { toDateKey, toTimeOfDay } from '@/domain/time';
-import type { CalendarEvent, Habit, Task, TaskStatus, Transaction, WellnessLog } from '@/domain/types';
+import type { CalendarEvent, Habit, PersonalGoal, Task, TaskStatus, Transaction, WellnessLog } from '@/domain/types';
 import { addWaterMl, logFor, normalizeSleep } from '@/domain/wellness';
 import { newId, nowIso } from '@/lib/id';
 import { useData } from './data';
@@ -173,6 +173,37 @@ export async function setSleep(date: string, minutes: number | null, quality: nu
   const log = wellnessDay(date);
   const q = quality == null ? null : Math.max(1, Math.min(5, Math.round(quality)));
   return useData.getState().save('wellness', { ...log, sleepMinutes: normalizeSleep(minutes), sleepQuality: q, updatedAt: nowIso() });
+}
+
+export async function savePersonalGoal(g: PersonalGoal): Promise<boolean> {
+  return useData.getState().save('personalGoals', { ...g, title: g.title.trim().slice(0, 120), unit: g.unit.trim().slice(0, 20), updatedAt: nowIso() });
+}
+
+export async function addGoalCheckin(g: PersonalGoal, date: string, value: number, note: string | null): Promise<boolean> {
+  if (!Number.isFinite(value) || value === 0 || Math.abs(value) > 1_000_000) return false;
+  const checkin = { id: newId(), date, value: Math.round(value * 100) / 100, note: note?.trim().slice(0, 300) || null };
+  return useData.getState().save('personalGoals', { ...g, checkins: [...g.checkins, checkin], updatedAt: nowIso() });
+}
+
+let syncingAchievements = false;
+/** grava as conquistas recém-cumpridas (uma vez por código); devolve as novas */
+export async function syncAchievements(earned: string[]): Promise<string[]> {
+  if (syncingAchievements) return [];
+  const data = useData.getState();
+  const have = new Set(data.achievements.map((a) => a.code));
+  const fresh = earned.filter((c) => !have.has(c));
+  if (!fresh.length) return [];
+  syncingAchievements = true;
+  try {
+    const ts = nowIso();
+    const ok = await data.save(
+      'achievements',
+      fresh.map((code) => ({ id: newId(), code, unlockedAt: ts, createdAt: ts, updatedAt: ts })),
+    );
+    return ok ? fresh : [];
+  } finally {
+    syncingAchievements = false;
+  }
 }
 
 export async function uncheckHabit(h: Habit, date: string): Promise<void> {

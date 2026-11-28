@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { ActivityIndicator, AppState, View } from 'react-native';
+import { AchievementWatcher } from '@/components/AchievementWatcher';
 import { LockScreen } from '@/components/LockScreen';
 import { toast } from '@/components/ui/Overlay';
 import { RELOCK_AFTER_MS, useAppLock } from '@/services/appLock';
@@ -93,6 +94,7 @@ export default function AppLayout() {
         stack
       )}
       <QuickAddSheet />
+      <AchievementWatcher />
     </>
   );
 }
