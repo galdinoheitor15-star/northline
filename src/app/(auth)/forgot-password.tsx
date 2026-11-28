@@ -55,6 +55,15 @@ export default function ForgotPassword() {
           <Text tone="muted">Enviaremos um código para o seu e-mail. Você digita aqui e cria uma senha nova.</Text>
           <TextField label="E-mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" error={error ?? undefined} />
           <Button label="Enviar código" onPress={sendCode} loading={loading} />
+          <Button
+            label="Já tenho um código"
+            variant="ghost"
+            onPress={() => {
+              if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError('Informe o e-mail da conta.');
+              setError(null);
+              setSent(true);
+            }}
+          />
         </>
       ) : (
         <>
