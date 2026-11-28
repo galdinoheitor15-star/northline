@@ -17,6 +17,8 @@ interface SessionState {
   signIn(email: string, password: string): Promise<string | null>;
   signUp(name: string, email: string, password: string): Promise<{ error: string | null; needsConfirmation: boolean }>;
   requestPasswordReset(email: string): Promise<string | null>;
+  /** troca a senha com o código numérico do e-mail de recuperação (não depende de link) */
+  resetPasswordWithCode(email: string, code: string, password: string): Promise<string | null>;
   updatePassword(password: string): Promise<string | null>;
   startLocal(): Promise<void>;
   startDemo(): Promise<void>;
@@ -109,6 +111,22 @@ export const useSession = create<SessionState>((set, get) => ({
     if (!isSupabaseConfigured) return 'Backend não configurado.';
     const { error } = await getSupabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: Linking.createURL('/reset-password') });
     return error ? authErrorMessage(error.message) : null;
+  },
+
+  async resetPasswordWithCode(email, code, password) {
+    if (!isSupabaseConfigured) return 'Backend não configurado.';
+    const sb = getSupabase();
+    const { data, error } = await sb.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'recovery' });
+    if (error || !data.session) return 'Código inválido ou expirado. Peça um novo.';
+    const { error: e } = await sb.auth.updateUser({ password });
+    if (e) {
+      // não deixa a pessoa entrar sem ter trocado a senha
+      await sb.auth.signOut();
+      return authErrorMessage(e.message);
+    }
+    await AsyncStorage.setItem(MODE_KEY, 'supabase');
+    await activate('supabase', { id: data.session.user.id, email: data.session.user.email ?? null });
+    return null;
   },
 
   async updatePassword(password) {
