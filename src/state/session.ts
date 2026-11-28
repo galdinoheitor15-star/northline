@@ -30,7 +30,7 @@ export function authErrorMessage(msg: string): string {
   const m = msg.toLowerCase();
   if (m.includes('invalid login')) return 'E-mail ou senha incorretos.';
   if (m.includes('email not confirmed')) return 'Confirme seu e-mail antes de entrar (verifique sua caixa de entrada).';
-  if (m.includes('already registered') || m.includes('already been registered')) return 'Já existe uma conta com este e-mail.';
+  if (m.includes('already registered') || m.includes('already been registered')) return 'Já existe uma conta com este e-mail. Toque em "Já tenho conta" e entre com sua senha.';
   if (m.includes('password should be')) return 'A senha precisa ter pelo menos 8 caracteres.';
   if (m.includes('rate limit') || m.includes('too many')) return 'Muitas tentativas. Aguarde alguns minutos.';
   if (m.includes('network') || m.includes('fetch')) return 'Sem conexão com o servidor.';
@@ -93,6 +93,10 @@ export const useSession = create<SessionState>((set, get) => ({
       options: { data: { display_name: name.trim() }, emailRedirectTo: Linking.createURL('/sign-in') },
     });
     if (error) return { error: authErrorMessage(error.message), needsConfirmation: false };
+    // e-mail já cadastrado: o Supabase pode responder "ok" sem criar nada nem enviar e-mail (identities vazio)
+    if (data.user && !data.session && (data.user.identities?.length ?? 0) === 0) {
+      return { error: 'Já existe uma conta com este e-mail. Toque em "Já tenho conta" e entre com sua senha.', needsConfirmation: false };
+    }
     if (data.session) {
       await AsyncStorage.setItem(MODE_KEY, 'supabase');
       await activate('supabase', { id: data.session.user.id, email: data.session.user.email ?? null });
